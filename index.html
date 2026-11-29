@@ -174,8 +174,8 @@ import { coupling, coffee } from './spinart.js';
 
 /* CONTACT: where each booking button goes (Cal.com event links). */
 const CONTACT = {
-  research: 'https://www.roobinseo.com/scheduling',   // TODO: replace with https://cal.com/<username>/research
-  coffee:   'https://www.roobinseo.com/scheduling',   // TODO: replace with https://cal.com/<username>/coffee
+  research: 'https://cal.com/roobinseo/research',
+  coffee:   'https://cal.com/roobinseo/coffee',
 };
 document.querySelectorAll('[data-contact]').forEach(a => a.href = CONTACT[a.dataset.contact]);
 
