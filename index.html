@@ -138,7 +138,7 @@
         <p>I'm looking for projects that lead toward graduate research. Tell me what you're working on.</p>
         <ul class="chips" aria-label="Topics"><li>Theoretical physics</li><li>Neural networks</li><li>Modeling and simulation</li></ul>
         <div class="acts">
-          <a class="btn" data-contact="booking" href="#">Book a research call</a>
+          <a class="btn" data-contact="research" href="#">Book a research call</a>
           <a class="txt" href="https://resume.roobinseo.com">Read my résumé</a>
         </div>
       </article>
@@ -149,7 +149,7 @@
         <p>Curious about physics at Berkeley, building startups, or the projects on this site? Let's grab a coffee, in Berkeley or online.</p>
         <ul class="chips" aria-label="Good topics"><li>Physics and math at Berkeley</li><li>Startups</li><li>What I'm building</li></ul>
         <div class="acts">
-          <a class="btn" data-contact="booking" href="#">Book a coffee chat</a>
+          <a class="btn" data-contact="coffee" href="#">Book a coffee chat</a>
           <a class="txt" href="https://www.linkedin.com/in/robin-seo-/">Message on LinkedIn</a>
         </div>
       </article>
@@ -172,8 +172,11 @@ import { createLandscape } from './landscape.js';
 import { drawStack, fmt } from './plot.js';
 import { coupling, coffee } from './spinart.js';
 
-/* CONTACT: where the booking buttons go. Swap in Calendly / Cal.com when you leave Squarespace. */
-const CONTACT = { booking: 'https://www.roobinseo.com/scheduling' };
+/* CONTACT: where each booking button goes (Cal.com event links). */
+const CONTACT = {
+  research: 'https://www.roobinseo.com/scheduling',   // TODO: replace with https://cal.com/<username>/research
+  coffee:   'https://www.roobinseo.com/scheduling',   // TODO: replace with https://cal.com/<username>/coffee
+};
 document.querySelectorAll('[data-contact]').forEach(a => a.href = CONTACT[a.dataset.contact]);
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
