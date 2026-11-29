@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robin Seo</title>
+<meta name="description" content="Robin Seo: theoretical physics and mathematics at UC Berkeley, and neural networks. Open to research collaborations and coffee chats.">
+<meta property="og:title" content="Robin Seo">
+<meta property="og:description" content="Theoretical physics and mathematics at UC Berkeley, and neural networks. Open to research collaborations and coffee chats.">
+<meta property="og:url" content="https://roobinseo.com">
+<meta name="theme-color" content="#0E1A2C">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  /* landscape */
+  .land { position:relative; padding:20px 18px 18px; }
+  .land canvas { width:100%; height:300px; display:block; }
+  .wells { position:relative; height:64px; }
+  .well { position:absolute; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:5px; background:none; border:0; color:var(--ink); cursor:pointer; font:500 15px var(--sans); padding:4px 6px; border-radius:6px; }
+  .well .tag { font-size:11.5px; }
+  .well:hover, .well[aria-pressed="true"] { color:var(--acc); }
+  .well.home { font:italic 400 16px var(--serif); color:var(--soft); }
+  .detail { display:grid; grid-template-columns:1fr auto; gap:8px 24px; align-items:center; margin-top:16px; min-height:96px; }
+  .detail h3 { font:400 30px/1.1 var(--serif); margin:0; display:flex; gap:14px; align-items:baseline; flex-wrap:wrap; }
+  .detail p { margin:0; color:var(--soft); grid-column:1; }
+  .detail .host { font:400 14px var(--sans); color:var(--soft); }
+  .detail a.go { grid-row:1 / span 2; grid-column:2; background:var(--ink); color:var(--bg); padding:11px 18px; border-radius:4px; text-decoration:none; font-weight:500; }
+  .detail .soon { grid-row:1 / span 2; grid-column:2; color:var(--soft); }
+
+  /* activity */
+  .grid { display:grid; grid-template-columns:1fr 300px; gap:16px; align-items:start; }
+  .panel h3.ph { font:500 13.5px var(--sans); color:var(--soft); margin:0 0 12px; display:flex; justify-content:space-between; gap:12px; }
+  .plotwrap { position:relative; }
+  .plotwrap canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .panel svg { position:relative; width:100%; height:auto; display:block; overflow:visible; touch-action:pan-y; }
+  .orbit { list-style:none; margin:0; padding:0; font-size:14.5px; }
+  .orbit li { display:grid; grid-template-columns:14px 1fr; gap:8px; padding:8px 0; border-top:1px solid var(--line); }
+  .orbit li:first-child { border-top:0; padding-top:0; }
+  .orbit i { width:8px; height:8px; border-radius:50%; margin-top:7px; }
+  .orbit span { color:var(--soft); display:block; font-size:13px; }
+  @media (prefers-reduced-motion:no-preference) {
+    .trace { stroke-dasharray:var(--len); stroke-dashoffset:var(--len); }
+    .drawn .trace { animation:draw 2.2s ease var(--delay) forwards; }
+    @keyframes draw { to { stroke-dashoffset:0; } }
+  }
+
+  /* contact */
+  .contact { padding-top:128px; }
+  .contact-head { display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:end; margin-bottom:56px; }
+  .contact-head h2 { font:400 clamp(52px, 7vw, 96px)/.95 var(--serif); margin:0; letter-spacing:-.015em; }
+  .contact-head p { color:var(--soft); margin:0; max-width:40ch; font-size:18px; justify-self:end; }
+  .ways { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--line); }
+  .way { padding:36px 48px 8px 0; display:flex; flex-direction:column; gap:14px; }
+  .way + .way { padding:36px 0 8px 48px; border-left:1px solid var(--line); }
+  .way canvas { width:100%; height:200px; display:block; margin-bottom:10px; }
+  .way h3 { font:400 34px/1.1 var(--serif); margin:0; }
+  .way p { margin:0; color:var(--soft); max-width:46ch; }
+  .way .eq { font:italic 400 15px var(--serif); color:var(--soft); margin:-4px 0 0; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 0; padding:0; list-style:none; }
+  .chips li { font-size:13.5px; color:var(--ink); border:1px solid var(--line); border-radius:20px; padding:4px 12px; }
+  .acts { display:flex; gap:22px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .btn { padding:12px 22px; border-radius:30px; text-decoration:none; font-weight:500; background:var(--acc); color:var(--bg); transition:filter .15s; }
+  .btn:hover { filter:brightness(1.12); }
+  .txt { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--soft); padding-bottom:1px; }
+  .txt:hover { border-color:var(--acc); color:var(--acc); }
+  .collab { --acc:var(--gold); }
+  .coffee { --acc:var(--coral); }
+  .foot nav { display:flex; gap:20px; } .foot a { color:var(--soft); }
+  .foot { padding-bottom:40px; }
+
+  @media (max-width:860px) { .grid, .ways, .contact-head { grid-template-columns:1fr; } .contact-head p { justify-self:start; } .way, .way + .way { padding:32px 0 8px; border-left:0; } .way + .way { border-top:1px solid var(--line); margin-top:32px; } }
+  @media (max-width:760px) { .well { font-size:12.5px; } .well .tag { display:none; } .detail { grid-template-columns:1fr; } .detail a.go, .detail .soon { grid-row:auto; grid-column:1; justify-self:start; } .lbl { display:none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas class="spins" id="spins" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="bar">
+      <nav aria-label="Sections"><a href="#systems">Systems</a><a href="#activity">Activity</a><a href="#contact">Contact</a></nav>
+      <div class="status"><span class="live">Open to collaborations and coffee chats</span><span>Berkeley, CA <span id="clock"></span></span></div>
+    </div>
+  </div>
+  <div class="hero-copy">
+    <div class="wrap">
+      <h1 class="sr-only">Robin Seo</h1>
+      <div class="hero-row">
+        <p class="lede">Theoretical physics and mathematics at UC Berkeley. I'm drawn to neural networks, and to the physics hiding inside them.</p>
+        <p class="hint" id="hint">This is a Hopfield network storing one memory. Move your cursor to heat the spins and watch it remember.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="systems">
+    <div class="head"><h2>Systems</h2><p>In a Hopfield network, memories are valleys in an energy landscape. Each of my sites is one. Pick a valley and the state rolls into it.</p></div>
+    <div class="panel land">
+      <canvas id="E" aria-hidden="true"></canvas>
+      <div class="wells" id="wells" role="group" aria-label="My sites"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="activity">
+    <div class="head"><h2>Activity</h2><p>Research, engineering and ventures since May 2024, plotted like spacecraft data. Move across the plot to read it.</p></div>
+    <div class="grid">
+      <div class="panel">
+        <h3 class="ph"><span>Three channels</span><span id="read">May 2024 – Nov 2026</span></h3>
+        <div class="plotwrap"><canvas id="act-spins" aria-hidden="true"></canvas><svg id="act" aria-label="Stacked activity plot of research, engineering and ventures"></svg></div>
+      </div>
+      <div class="panel">
+        <h3 class="ph"><span>Current orbit</span></h3>
+        <ul class="orbit">
+          <li><i style="background:var(--gold)"></i><div>NASA COFFIES<span>ButterflAI 2.0, AI-assisted research</span></div></li>
+          <li><i style="background:var(--gold)"></i><div>NASA L'SPACE MCA<span>Chief scientist, lunar volatiles</span></div></li>
+          <li><i style="background:var(--blue)"></i><div>Hanon Systems<span>Software engineer, LLM data program</span></div></li>
+          <li><i style="background:var(--blue)"></i><div>Hirschmann<span>Software engineer, part-time</span></div></li>
+          <li><i style="background:var(--green)"></i><div>Express Byte<span>Co-founder &amp; CEO</span></div></li>
+          <li><i style="background:var(--green)"></i><div>Bi Bim Bab<span>Co-owner, Novi MI</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="contact-head">
+      <h2>Let's talk.</h2>
+      <p>Whether you have a research problem or just want to swap ideas, I'd like to hear from you.</p>
+    </div>
+    <div class="ways">
+      <article class="way collab" id="collab">
+        <canvas id="art-couple" aria-hidden="true"></canvas>
+        <h3>Research collaboration</h3>
+        <p class="eq">Collaboration is a coupling term: <span aria-label="H equals minus J times the sum of s i dot s j">H = −J Σ s<sub>i</sub>·s<sub>j</sub></span></p>
+        <p>I'm looking for projects that lead toward graduate research. Tell me what you're working on.</p>
+        <ul class="chips" aria-label="Topics"><li>Theoretical physics</li><li>Neural networks</li><li>Modeling and simulation</li></ul>
+        <div class="acts">
+          <a class="btn" data-contact="booking" href="#">Book a research call</a>
+          <a class="txt" href="https://resume.roobinseo.com">Read my résumé</a>
+        </div>
+      </article>
+      <article class="way coffee" id="coffee">
+        <canvas id="art-coffee" aria-hidden="true"></canvas>
+        <h3>Coffee chat</h3>
+        <p class="eq">Steam is just spins with a high temperature.</p>
+        <p>Curious about physics at Berkeley, building startups, or the projects on this site? Let's grab a coffee, in Berkeley or online.</p>
+        <ul class="chips" aria-label="Good topics"><li>Physics and math at Berkeley</li><li>Startups</li><li>What I'm building</li></ul>
+        <div class="acts">
+          <a class="btn" data-contact="booking" href="#">Book a coffee chat</a>
+          <a class="txt" href="https://www.linkedin.com/in/robin-seo-/">Message on LinkedIn</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Robin Seo, Berkeley, California</span>
+    <nav aria-label="Elsewhere">
+      <a href="https://www.instagram.com/roobin_seo/">Instagram</a>
+      <a href="https://www.youtube.com/@roobin_seo">YouTube</a>
+      <a href="https://www.linkedin.com/in/robin-seo-/">LinkedIn</a>
+    </nav>
+  </footer>
+</main>
+
+<script type="module">
+import { createHopfield } from './hopfield.js';
+import { createLandscape } from './landscape.js';
+import { drawStack, fmt } from './plot.js';
+import { coupling, coffee } from './spinart.js';
+
+/* CONTACT: where the booking buttons go. Swap in Calendly / Cal.com when you leave Squarespace. */
+const CONTACT = { booking: 'https://www.roobinseo.com/scheduling' };
+document.querySelectorAll('[data-contact]').forEach(a => a.href = CONTACT[a.dataset.contact]);
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+
+createHopfield(document.getElementById('spins'), { memories: [{ id: 'home', text: 'Robin Seo' }], reduce, anchor: document.querySelector('.wrap') });
+if (reduce) document.getElementById('hint').hidden = true;
+createLandscape({ canvas: document.getElementById('E'), wells: document.getElementById('wells'), detail: document.getElementById('detail'), reduce });
+
+coupling(document.getElementById('art-couple'), { gold: v('--gold'), reduce, trigger: document.getElementById('collab') });
+coffee(document.getElementById('art-coffee'), { ink: v('--ink'), steam: 'rgba(238,143,107,A)', reduce });
+
+const clock = document.getElementById('clock');
+const tick = () => clock.textContent = new Date().toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
+tick(); setInterval(tick, 30000);
+
+const svg = document.getElementById('act'), read = document.getElementById('read');
+const plot = drawStack(svg, { colors: [v('--gold'), v('--blue'), v('--green')], ink: v('--ink'), soft: v('--soft'), grid: v('--line'),
+  paper: '#13233A', serif: v('--serif'), sans: v('--sans'), ph: 100, spins: document.getElementById('act-spins'), reduce,
+  onPick: () => location.href = 'https://resume.roobinseo.com' });
+new IntersectionObserver(([en], ob) => { if (en.isIntersecting) { svg.classList.add('drawn'); ob.disconnect(); } }, { threshold: .3 }).observe(svg);
+svg.addEventListener('pointermove', ev => { const r = svg.getBoundingClientRect(); const t = plot.tx((ev.clientX - r.left) / r.width * plot.W);
+  plot.setCursor(t); const hits = plot.nearest(t).filter(Boolean).map(e => e.label); read.textContent = fmt(t) + (hits.length ? ': ' + hits.join(', ') : ''); });
+svg.addEventListener('pointerleave', () => { plot.setCursor(null); read.textContent = 'May 2024 – Nov 2026'; });
+</script>
+</body>
+</html>
