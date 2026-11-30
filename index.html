@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="now.css">
 <style>
   /* landscape */
   .land { position:relative; padding:20px 18px 18px; }
@@ -108,7 +109,7 @@
   <canvas class="spins" id="spins" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="bar">
-      <nav aria-label="Sections"><a href="#systems">Systems</a><a href="#activity">Activity</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Sections"><a href="#now">Now</a><a href="#systems">Systems</a><a href="#activity">Activity</a><a href="#contact">Contact</a></nav>
       <div class="status"><span class="live">Open to collaborations and coffee chats</span><span>Berkeley, CA <span id="clock"></span></span></div>
     </div>
   </div>
@@ -127,6 +128,47 @@
 </header>
 
 <main class="wrap">
+  <section id="now" data-api="https://roobinseo-now.roobinseo.workers.dev/now" hidden>
+    <div class="head"><h2>Right now</h2><p>A live feed of what I'm doing, listening to and working on. Updated from my phone, so it's honest, doom scrolling included.</p></div>
+    <div class="now">
+      <div class="now-l">
+        <article class="panel player" id="np" aria-live="polite">
+          <canvas class="cover" id="np-cover" aria-hidden="true"></canvas>
+          <div>
+            <p class="np-k" id="np-k">Now playing</p>
+            <h3 class="np-title" id="np-title"></h3>
+            <p class="np-note" id="np-note"></p>
+            <div class="np-time" id="np-time"><span id="np-since"></span><div class="np-bar" aria-hidden="true"><i id="np-bar"></i></div><span id="np-dur"></span></div>
+          </div>
+          <div class="music" id="np-music" hidden>
+            <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="song" id="np-song"></span>
+            <span class="when" id="np-when"></span>
+          </div>
+        </article>
+        <article class="panel day" id="np-day" hidden>
+          <h3 class="ph"><span>Today's playlist</span><span id="np-date"></span></h3>
+          <div class="strip" id="np-strip"></div>
+          <div class="hours" id="np-hours"></div>
+          <ul class="totals" id="np-totals"></ul>
+        </article>
+      </div>
+      <div class="now-r">
+        <article class="panel" id="np-work" hidden>
+          <h3 class="ph"><span>What I'm working on</span><span id="np-work-at"></span></h3>
+          <p class="letter" id="np-work-text"></p>
+        </article>
+        <article class="panel" id="np-sw" hidden>
+          <h3 class="ph"><span>Latest on studywith.</span><a href="https://studywith.roobinseo.com" style="color:inherit">open</a></h3>
+          <ul class="qs" id="np-sw-list"></ul>
+        </article>
+        <article class="panel" id="np-gh" hidden>
+          <h3 class="ph"><span>Recent work</span><a href="https://github.com/roobinseo" style="color:inherit">on GitHub</a></h3>
+          <ul class="work" id="np-gh-list"></ul>
+        </article>
+      </div>
+    </div>
+  </section>
   <section id="systems">
     <div class="head"><h2>Systems</h2><p>In a Hopfield network, memories are valleys in an energy landscape. Each of my sites is one. Pick a valley and the state rolls into it.</p></div>
     <div class="panel land">
@@ -209,6 +251,7 @@ import { createLandscape } from './landscape.js';
 import { drawStack, fmt } from './plot.js';
 import { coupling, coffee } from './spinart.js';
 import { nextFact } from './facts.js';
+import { createNow } from './now.js';
 
 const factEl = document.getElementById('fact');
 factEl.textContent = nextFact();
@@ -230,6 +273,11 @@ const css = getComputedStyle(document.documentElement), v = n => css.getProperty
 createHopfield(document.getElementById('spins'), { memories: [{ id: 'home', text: 'Robin Seo' }], reduce, anchor: document.querySelector('.wrap') });
 if (reduce) document.getElementById('hint').hidden = true;
 createLandscape({ canvas: document.getElementById('E'), wells: document.getElementById('wells'), detail: document.getElementById('detail'), reduce });
+
+/* Right now: the status inbox address goes in data-api on #now (set once it's deployed). */
+const nowSec = document.getElementById('now');
+const nowApi = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/now' : nowSec.dataset.api;
+if (nowApi) createNow({ section: nowSec, api: nowApi, reduce });
 
 coupling(document.getElementById('art-couple'), { gold: v('--gold'), reduce, trigger: document.getElementById('collab') });
 coffee(document.getElementById('art-coffee'), { ink: v('--ink'), steam: 'rgba(238,143,107,A)', reduce });
