@@ -123,7 +123,8 @@ export function createNow({ section, api, reduce = false }) {
         li.style.setProperty('--c', v(a.col)); li.append(a.name + ' ', el('b', '', dur(mins))); totals.appendChild(li);
       });
       const a = segs[0].from, b = segs[segs.length - 1].to, ticks = $('np-hours');
-      ticks.replaceChildren(...[0, .25, .5, .75, 1].map(f => el('span', '', f === 1 ? 'now' : hour(a + (b - a) * f))));
+      const span = b - a, fr = span < 40 * 60e3 ? [0, 1] : span < 3 * 3600e3 ? [0, .5, 1] : [0, .25, .5, .75, 1];
+      ticks.replaceChildren(...fr.map(f => el('span', '', f === 1 ? 'now' : (span < 5 * 3600e3 ? clock : hour)(a + span * f))));
     } else day.hidden = true;
 
     const w = $('np-work');
