@@ -53,7 +53,7 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
       const k = i * N + j, r = Math.hypot(i - N / 2 + .5, j - N / 2 + .5);
       const target = m === 'wave' ? 0.9 * Math.sin(i * 0.7 - t * 3)
         : m === 'pump' ? 1.2 * Math.sin(t * 6) * (j % 2 ? 1 : -1)
-        : m === 'scan' ? (Math.abs(((t * 4) % (N + 4)) - 2 - j) < 1 ? Math.PI : 0)
+        : m === 'scan' ? (Math.abs(((t * 4) % (N + 4)) - 2 - j) < 1 ? Math.PI / 2 : 0)
         : m === 'beat' ? 0.8 * Math.sin(t * 7 - r) * Math.exp(-r / 4)
         : m === 'swirl' ? Math.atan2(j - N / 2 + .5, i - N / 2 + .5) + Math.PI / 2
         : m === 'breathe' ? 0.25 * Math.sin(t * 0.9) : 0;
