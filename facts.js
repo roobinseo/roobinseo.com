@@ -2,7 +2,7 @@
    each entry is one sentence about Robin, written in first person. */
 export const FACTS = [
   "I built a convolutional neural network from scratch, autodiff engine and all, in NumPy. It matched PyTorch on MNIST.",
-  "I spent a year chasing where the minimum of the power tower xˣˣ˙˙˙ moves as the tower grows taller.",
+  "I spent months tracking where the minimum of the power tower x^x^x^…^x moves as the tower grows taller.",
   "My favorite way to do the Gaussian integral is Feynman's trick: differentiate under the integral sign.",
   "I'm chief scientist on a NASA L'SPACE mission concept, studying ice hidden in the Moon's permanently shadowed craters.",
   "I've chaired a NASA proposal review panel.",
