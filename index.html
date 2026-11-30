@@ -8,6 +8,12 @@
 <meta property="og:title" content="Robin Seo">
 <meta property="og:description" content="Theoretical physics and mathematics at UC Berkeley, and neural networks. Open to research collaborations and coffee chats.">
 <meta property="og:url" content="https://roobinseo.com">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://roobinseo.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Robin Seo, spelled out in a grid of spins">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0E1A2C">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,7 +86,21 @@
   .foot { padding-bottom:40px; }
 
   @media (max-width:860px) { .grid, .ways, .contact-head { grid-template-columns:1fr; } .contact-head p { justify-self:start; } .way, .way + .way { padding:32px 0 8px; border-left:0; } .way + .way { border-top:1px solid var(--line); margin-top:32px; } }
-  @media (max-width:760px) { .well { font-size:12.5px; } .well .tag { display:none; } .detail { grid-template-columns:1fr; } .detail a.go, .detail .soon { grid-row:auto; grid-column:1; justify-self:start; } .lbl { display:none; } }
+  .swipe { display:none; }
+  .grid > *, .panel { min-width:0; }
+  @media (max-width:760px) {
+    /* keep the landscape and plot at a readable width and let them scroll sideways */
+    .scrollx { overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; margin:0 -18px; padding:0 18px;
+      -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent); mask-image:linear-gradient(90deg,#000 88%,transparent); }
+    .land-in { min-width:700px; padding-right:40px; }
+    .plot-in { min-width:760px; padding-right:40px; }
+    .panel svg { touch-action:auto; }
+    .swipe { display:block; margin:8px 0 0; font:italic 400 14px var(--serif); color:var(--soft); }
+    .hint { display:none; }
+    .hero { min-height:620px; }
+    .hero p.lede { font-size:18px; }
+  }
+  @media (max-width:760px) { .well .tag { display:none; } .detail { grid-template-columns:1fr; } .detail a.go, .detail .soon { grid-row:auto; grid-column:1; justify-self:start; } .lbl { display:none; } }
 </style>
 </head>
 <body>
@@ -110,8 +130,11 @@
   <section id="systems">
     <div class="head"><h2>Systems</h2><p>In a Hopfield network, memories are valleys in an energy landscape. Each of my sites is one. Pick a valley and the state rolls into it.</p></div>
     <div class="panel land">
-      <canvas id="E" aria-hidden="true"></canvas>
-      <div class="wells" id="wells" role="group" aria-label="My sites"></div>
+      <div class="scrollx"><div class="wide land-in">
+        <canvas id="E" aria-hidden="true"></canvas>
+        <div class="wells" id="wells" role="group" aria-label="My sites"></div>
+      </div></div>
+      <p class="swipe">Swipe sideways to see every valley.</p>
       <div class="detail" id="detail" aria-live="polite"></div>
     </div>
   </section>
@@ -121,7 +144,8 @@
     <div class="grid">
       <div class="panel">
         <h3 class="ph"><span>Three channels</span><span id="read">May 2024 – Nov 2026</span></h3>
-        <div class="plotwrap"><canvas id="act-spins" aria-hidden="true"></canvas><svg id="act" aria-label="Stacked activity plot of research, engineering and ventures"></svg></div>
+        <div class="scrollx"><div class="wide plot-in"><div class="plotwrap"><canvas id="act-spins" aria-hidden="true"></canvas><svg id="act" aria-label="Stacked activity plot of research, engineering and ventures"></svg></div></div></div>
+        <p class="swipe">Swipe sideways to see the whole timeline.</p>
       </div>
       <div class="panel">
         <h3 class="ph"><span>Current orbit</span></h3>

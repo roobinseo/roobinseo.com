@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Robin Seo</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1A2C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+/* Old Squarespace addresses still get linked from LinkedIn, messages and search results.
+   Send the ones that have a new home straight there before anything renders. */
+(function () {
+  var p = location.pathname.toLowerCase().replace(/\/+$/, '');
+  var MOVED = [
+    [/^\/(scheduling|schedule|book|booking|appointments?|contact)(\/|$)/, 'https://cal.com/roobinseo/research'],
+    [/^\/(coffee|coffee-chat)(\/|$)/, 'https://cal.com/roobinseo/coffee'],
+    [/^\/(resume|cv|experiences?|courses?|education)(\/|$)/, 'https://resume.roobinseo.com'],
+    [/^\/(businesses|business|ventures|projects)(\/|$)/, 'https://resume.roobinseo.com/#ev-express'],
+  ];
+  for (var i = 0; i < MOVED.length; i++) if (MOVED[i][0].test(p)) { location.replace(MOVED[i][1]); return; }
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/base.css">
+<style>
+  .hero { height:100vh; height:100svh; border-bottom:0; }
+  .lost { display:flex; flex-direction:column; gap:16px; max-width:40ch; }
+  .lost h1 { font:400 34px/1.15 var(--serif); margin:0; text-shadow:0 1px 16px var(--bg); }
+  .lost p { margin:0; font-size:18px; line-height:1.5; color:var(--ink); text-shadow:0 1px 16px var(--bg); }
+  .lost code { font:inherit; color:var(--soft); word-break:break-all; }
+  .lost a.home { align-self:flex-start; margin-top:6px; padding:12px 22px; border-radius:30px; background:var(--gold); color:var(--bg); text-decoration:none; font-weight:500; }
+  .lost a.home:hover { filter:brightness(1.12); }
+  .lost a.home:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas class="spins" id="spins" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <div class="wrap">
+      <div class="hero-row">
+        <div class="lost">
+          <h1>This page isn't a stored memory.</h1>
+          <p>Nothing lives at <code id="path"></code>. The network settled into the nearest state it knows, which is 404.</p>
+          <a class="home" href="/">Back to roobinseo.com</a>
+        </div>
+        <p class="hint">Move your cursor to heat the spins. It will still remember 404.</p>
+      </div>
+    </div>
+  </div>
+</header>
+<script type="module">
+import { createHopfield } from '/hopfield.js';
+document.getElementById('path').textContent = location.pathname;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+createHopfield(document.getElementById('spins'), { memories: [{ id: 'lost', text: '404' }], reduce, anchor: document.querySelector('.wrap') });
+</script>
+</body>
+</html>
