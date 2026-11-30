@@ -61,6 +61,15 @@
   .chips { display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 0; padding:0; list-style:none; }
   .chips li { font-size:13.5px; color:var(--ink); border:1px solid var(--line); border-radius:20px; padding:4px 12px; }
   .acts { display:flex; gap:22px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .intro { display:flex; flex-direction:column; gap:18px; max-width:46ch; }
+  .fact { margin:0; font:400 15.5px/1.5 var(--sans); color:var(--ink); text-shadow:0 1px 14px var(--bg); max-width:46ch; }
+  .fact-k { display:block; font:italic 400 15px var(--serif); color:var(--gold); margin-bottom:2px; }
+  #fact { transition:opacity .25s; }
+  #fact.swap { opacity:0; }
+  #fact-next { display:block; margin-top:6px; background:none; border:0; padding:0; color:var(--soft); font:inherit; font-size:14px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  #fact-next:hover { color:var(--ink); }
+  #fact-next:focus-visible { outline:2px solid var(--gold); outline-offset:3px; border-radius:2px; }
+  @media (prefers-reduced-motion:reduce) { #fact { transition:none; } }
   .btn { padding:12px 22px; border-radius:30px; text-decoration:none; font-weight:500; background:var(--acc); color:var(--bg); transition:filter .15s; }
   .btn:hover { filter:brightness(1.12); }
   .txt { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--soft); padding-bottom:1px; }
@@ -87,7 +96,10 @@
     <div class="wrap">
       <h1 class="sr-only">Robin Seo</h1>
       <div class="hero-row">
-        <p class="lede">Theoretical physics and mathematics at UC Berkeley. I'm drawn to neural networks, and to the physics hiding inside them.</p>
+        <div class="intro">
+          <p class="lede">Theoretical physics and mathematics at UC Berkeley. I'm drawn to neural networks, and to the physics hiding inside them.</p>
+          <p class="fact" aria-live="polite"><span class="fact-k">Random fact</span><span id="fact"></span><button type="button" id="fact-next">Another fact</button></p>
+        </div>
         <p class="hint" id="hint">This is a Hopfield network storing one memory. Move your cursor to heat the spins and watch it remember.</p>
       </div>
     </div>
@@ -171,6 +183,14 @@ import { createHopfield } from './hopfield.js';
 import { createLandscape } from './landscape.js';
 import { drawStack, fmt } from './plot.js';
 import { coupling, coffee } from './spinart.js';
+import { nextFact } from './facts.js';
+
+const factEl = document.getElementById('fact');
+factEl.textContent = nextFact();
+document.getElementById('fact-next').addEventListener('click', () => {
+  factEl.classList.add('swap');
+  setTimeout(() => { factEl.textContent = nextFact(); factEl.classList.remove('swap'); }, reduce ? 0 : 250);
+});
 
 /* CONTACT: where each booking button goes (Cal.com event links). */
 const CONTACT = {
