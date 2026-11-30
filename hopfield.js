@@ -2,10 +2,12 @@
    A grid of Ising spins storing several memories (text patterns).
    - recall(id): cue the network toward a stored memory; it melts and re-condenses.
    - rest(): return to the default memory.
-   - The cursor heats spins locally; Glauber dynamics relaxes them back. */
+   - The cursor heats spins locally; Glauber dynamics relaxes them back.
+   - setMood(t): raises the base temperature, so the whole field jitters more (used by the live status). */
 export function createHopfield(canvas, { memories, home = memories[0].id, reduce = false, anchor }) {
   const ctx = canvas.getContext('2d');
   const A = 2.4, J = 0.55, T0 = 0.32;
+  let Tb = T0, Tgoal = T0;                 // base temperature, eased toward the mood's target
   let W, H, S, C, R, N, s, d, heat, pats = {}, cur = home, m = 0, running = true, ready = false;
 
   function pattern(text) {
@@ -40,7 +42,7 @@ export function createHopfield(canvas, { memories, home = memories[0].id, reduce
       const i = (Math.random() * N) | 0, x = i % C, y = (i / C) | 0;
       const nb = (x > 0 ? s[i - 1] : 0) + (x < C - 1 ? s[i + 1] : 0) + (y > 0 ? s[i - C] : 0) + (y < R - 1 ? s[i + C] : 0);
       const h = A * xi[i] * Math.max(m, 0.12) + J * nb;   // memory term (cued pattern) + local Ising coupling
-      const up = Math.random() < 1 / (1 + Math.exp(-2 * h / (T0 + heat[i]))) ? 1 : -1;
+      const up = Math.random() < 1 / (1 + Math.exp(-2 * h / (Tb + heat[i]))) ? 1 : -1;
       if (up !== s[i]) { m += (xi[i] * up - xi[i] * s[i]) / N; s[i] = up; }
     }
     for (let i = 0; i < N; i++) heat[i] = heat[i] > 0.001 ? heat[i] * 0.975 : 0;
@@ -66,7 +68,7 @@ export function createHopfield(canvas, { memories, home = memories[0].id, reduce
     });
   }
   function settle() { for (let i = 0; i < 40; i++) sweep(1); for (let i = 0; i < 25; i++) draw(); }
-  function loop() { if (running && ready) { sweep(0.35); draw(); } requestAnimationFrame(loop); }
+  function loop() { if (running && ready) { Tb += (Tgoal - Tb) * 0.02; sweep(0.35); draw(); } requestAnimationFrame(loop); }
 
   const warm = e => {
     if (!ready) return;
@@ -93,5 +95,6 @@ export function createHopfield(canvas, { memories, home = memories[0].id, reduce
     overlap();
     if (reduce) settle();
   }
-  return { recall, rest: () => recall(home), get current() { return cur; } };
+  function setMood(t) { Tgoal = Math.max(0.2, Math.min(3, t)); if (reduce) Tb = Tgoal; }
+  return { recall, setMood, rest: () => recall(home), get current() { return cur; } };
 }

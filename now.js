@@ -33,7 +33,7 @@ const SAYS = {   // what the note line says when there is no note
 const GITHUB_USER = 'roobinseo';
 const STUDYWITH_FEED = 'https://studywith.roobinseo.com/rss.xml';
 
-export function createNow({ section, api, reduce = false }) {
+export function createNow({ section, api, reduce = false, onChange = () => {} }) {
   const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
   const $ = id => section.querySelector('#' + id);
   const player = $('np'), cover = $('np-cover'), music = $('np-music'), day = $('np-day');
@@ -132,6 +132,7 @@ export function createNow({ section, api, reduce = false }) {
     else w.hidden = true;
 
     section.hidden = false;
+    onChange({ key: k, act, status: d.status, color: v(act.col) });
     wake(); if (reduce) frame();
   }
 
