@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where does the bottom of x^x^x^… go? · Robin Seo</title>
+<meta name="description" content="An interactive tour of the power tower x^x^x^…: grow the tower and watch its lowest point slide toward x = e^−e.">
+<meta property="og:title" content="Where does the bottom of x^x^x^… go?">
+<meta property="og:description" content="Grow the power tower one x at a time and watch its lowest point slide toward x = e^−e.">
+<meta property="og:url" content="https://roobinseo.com/power-tower/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://roobinseo.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E1A2C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/base.css">
+<style>
+  .top { display:flex; justify-content:space-between; align-items:center; padding:22px 0; font-size:14.5px; }
+  .top a { color:var(--soft); text-decoration:none; } .top a:hover { color:var(--ink); }
+  article { max-width:760px; }
+  h1 { font:400 clamp(38px, 6vw, 62px)/1.05 var(--serif); margin:48px 0 18px; letter-spacing:-.01em; }
+  .dek { font:italic 400 21px/1.5 var(--serif); color:var(--soft); margin:0 0 36px; max-width:46ch; }
+  article p { font:400 18px/1.65 var(--serif); margin:0 0 18px; }
+  article h2 { font:400 28px/1.2 var(--serif); margin:56px 0 14px; }
+  .m { font-style:italic; white-space:nowrap; }
+  sup { font-size:.7em; }
+
+  .lab { margin:8px 0 28px; padding:20px 22px 18px; }
+  .lab canvas { width:100%; height:420px; display:block; touch-action:pan-y; }
+  .ctrl { display:flex; align-items:center; gap:16px; margin-top:14px; flex-wrap:wrap; }
+  .ctrl label { font-size:14px; color:var(--soft); }
+  .ctrl input[type=range] { flex:1; min-width:180px; accent-color:var(--gold); height:28px; }
+  .ctrl .n { font:400 30px/1 var(--serif); color:var(--gold); min-width:2.4ch; text-align:right; font-variant-numeric:tabular-nums; }
+  .ctrl button { font:500 14px var(--sans); background:none; color:var(--ink); border:1px solid var(--line); border-radius:20px; padding:6px 14px; cursor:pointer; }
+  .ctrl button:hover { border-color:var(--soft); }
+  .read { display:flex; gap:10px 28px; flex-wrap:wrap; margin-top:14px; font-size:14.5px; color:var(--soft); font-variant-numeric:tabular-nums; }
+  .read b { color:var(--ink); font-weight:500; }
+  .legend { display:flex; gap:8px 20px; flex-wrap:wrap; margin-top:10px; font-size:13.5px; color:var(--soft); }
+  .legend span::before { content:""; display:inline-block; width:14px; height:3px; border-radius:2px; background:var(--c); vertical-align:middle; margin-right:7px; }
+
+  .side { margin:8px 0 28px; padding:18px 22px; }
+  .side canvas { width:100%; height:260px; display:block; }
+  .side h3 { font:500 13.5px var(--sans); color:var(--soft); margin:0 0 10px; display:flex; justify-content:space-between; gap:12px; }
+
+  .callout { border-left:3px solid var(--gold); padding:4px 0 4px 18px; margin:28px 0; }
+  .callout p { margin:0; font-style:italic; }
+  .foot { margin-top:80px; }
+  @media (max-width:640px) { .lab canvas { height:320px; } .side canvas { height:220px; } article p { font-size:17px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/">← roobinseo.com</a><a href="https://resume.roobinseo.com/#ev-tet2">On my résumé</a></div>
+
+  <article>
+    <h1>Where does the bottom of <span class="m">x<sup>x<sup>x<sup>…</sup></sup></sup></span> go?</h1>
+    <p class="dek">Stack the same number on itself as a tower of exponents, then make the tower taller. Its lowest point moves. Here's where it goes.</p>
+
+    <p>Take a positive number <i>x</i> and build a tower: <i>x</i>, then <i>x<sup>x</sup></i>, then <i>x<sup>x<sup>x</sup></sup></i>, and so on, always evaluating from the top down. Call the tower with <i>n</i> copies of <i>x</i> its height-<i>n</i> tower. Slide the height below and watch the curve change shape.</p>
+
+    <div class="panel lab">
+      <canvas id="plot" aria-label="Graph of the power tower of the chosen height for x between 0 and 1.5"></canvas>
+      <div class="ctrl">
+        <label for="h">Tower height</label>
+        <input type="range" id="h" min="1" max="60" value="2" aria-describedby="readout">
+        <span class="n" id="hn">2</span>
+        <button type="button" id="play">Grow it</button>
+      </div>
+      <div class="read" id="readout" aria-live="polite"></div>
+      <div class="legend">
+        <span style="--c:var(--gold)">this height</span>
+        <span style="--c:rgba(127,168,230,.5)">shorter towers</span>
+        <span style="--c:var(--green)">lowest points so far</span>
+        <span style="--c:var(--coral)">where they're heading</span>
+      </div>
+    </div>
+
+    <h2>Height 2: the familiar one</h2>
+    <p>The height-2 tower is <i>x<sup>x</sup></i>. Write it as <i>e</i><sup><i>x</i> ln <i>x</i></sup>; the exponent <i>x</i> ln <i>x</i> is smallest where its derivative ln <i>x</i> + 1 is zero, at <i>x</i> = 1/<i>e</i> ≈ 0.368. That's the bottom of the curve, and its height is <i>e</i><sup>−1/<i>e</i></sup> ≈ 0.692.</p>
+
+    <h2>Odd heights have no bottom</h2>
+    <p>Set the height to 3. As <i>x</i> shrinks toward 0, <i>x<sup>x</sup></i> climbs toward 1, so <i>x</i><sup><i>x<sup>x</sup></i></sup> behaves like <i>x</i><sup>1</sup> and sinks to 0. Every odd height does the same: the curve just keeps falling toward the corner, so there is no lowest point to track. The interesting towers are the even ones.</p>
+
+    <h2>Even heights: the bottom slides left</h2>
+    <p>For heights 2, 4, 6, … each curve has a genuine valley, and every new pair of x's pushes it further left and a little lower. Press <b>Grow it</b> and follow the green dots: they march toward one point and get there more and more slowly.</p>
+
+    <div class="panel side">
+      <h3><span>Where the lowest point sits, by height</span><span>even heights 2 to 400</span></h3>
+      <canvas id="path" aria-label="The x position of the minimum against tower height, approaching e to the minus e"></canvas>
+    </div>
+
+    <p>That point is (<i>e</i><sup>−<i>e</i></sup>, 1/<i>e</i>) ≈ (0.066, 0.368). It isn't arbitrary. Euler showed the infinitely tall tower only settles to a single value when <i>e</i><sup>−<i>e</i></sup> ≤ <i>x</i> ≤ <i>e</i><sup>1/<i>e</i></sup>. Below <i>e</i><sup>−<i>e</i></sup>, the even and odd towers stop agreeing and split into two separate limits. The valley of the even towers is being pulled toward exactly that edge, where the infinite tower is worth 1/<i>e</i>.</p>
+
+    <div class="callout"><p>The approach is painfully slow. At height 100 the bottom is still at x ≈ 0.081, and at height 1000 it's at about 0.068.</p></div>
+
+    <h2>What I found</h2>
+    <p>From October 2024 to May 2025, working with E. Pfauth, I tracked this minimum numerically, height by height. The obvious guesses fail: neither a power law nor an exponential fits how the minimum creeps toward its limit. What does line up is geometry: the minima sit on critical points of related curves such as <i>x<sup>x</sup></i> = <i>y<sup>y</sup></i>.</p>
+    <p>Everything on this page is computed live in your browser, the same way: evaluate the tower from the top down, then search for the lowest point.</p>
+  </article>
+
+  <footer class="foot"><span>Robin Seo, Berkeley, California</span><a href="/">roobinseo.com</a></footer>
+</div>
+
+<script type="module">
+const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EE = Math.exp(-Math.E), IE = 1 / Math.E;
+
+const tower = (x, n) => { let t = x; for (let k = 1; k < n; k++) t = x ** t; return t; };
+function minimum(n) {                     // even n only: coarse scan, then ternary refinement
+  let best = 0.37, bv = Infinity;
+  for (let x = 0.0005; x <= 0.5; x += 0.0005) { const t = tower(x, n); if (t < bv) { bv = t; best = x; } }
+  let lo = Math.max(1e-6, best - 0.0005), hi = best + 0.0005;
+  for (let i = 0; i < 60; i++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3; tower(a, n) < tower(b, n) ? hi = b : lo = a; }
+  const x = (lo + hi) / 2; return { x, y: tower(x, n) };
+}
+const MIN = {}; for (let n = 2; n <= 60; n += 2) MIN[n] = minimum(n);
+
+/* ---------- main plot ---------- */
+const cv = document.getElementById('plot'), ctx = cv.getContext('2d');
+const X0 = 0, X1 = 1.5, Y0 = 0, Y1 = 1.6;
+let W, H, n = 2, P = { l: 44, r: 14, t: 12, b: 34 };
+const sx = x => P.l + (x - X0) / (X1 - X0) * (W - P.l - P.r), sy = y => H - P.b - (y - Y0) / (Y1 - Y0) * (H - P.t - P.b);
+
+function curve(k, col, w) {
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); let pen = false;
+  const steps = Math.round(W * 1.5);
+  for (let i = 1; i <= steps; i++) {
+    const x = X0 + (X1 - X0) * i / steps, y = tower(x, k);
+    if (!isFinite(y) || y > Y1 + 0.2) { pen = false; continue; }
+    pen ? ctx.lineTo(sx(x), sy(y)) : ctx.moveTo(sx(x), sy(y)); pen = true;
+  }
+  ctx.stroke();
+}
+function draw() {
+  const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
+  // faint spin grid, the site's motif
+  ctx.strokeStyle = 'rgba(127,168,230,0.07)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let gx = P.l + 6; gx < W - P.r; gx += 12) for (let gy = P.t + 6; gy < H - P.b; gy += 12) { ctx.moveTo(gx, gy - 3); ctx.lineTo(gx, gy + 3); }
+  ctx.stroke();
+  // axes and ticks
+  ctx.strokeStyle = v('--line'); ctx.lineWidth = 1; ctx.beginPath();
+  ctx.moveTo(P.l, P.t); ctx.lineTo(P.l, H - P.b); ctx.lineTo(W - P.r, H - P.b); ctx.stroke();
+  ctx.fillStyle = v('--soft'); ctx.font = `12px ${v('--sans')}`; ctx.textAlign = 'center';
+  for (let x = 0; x <= 1.5001; x += 0.25) ctx.fillText(+x.toFixed(2), sx(x), H - P.b + 18);
+  ctx.textAlign = 'right';
+  for (let y = 0; y <= 1.6001; y += 0.4) ctx.fillText(+y.toFixed(1), P.l - 8, sy(y) + 4);
+  ctx.textAlign = 'left'; ctx.font = `italic 14px ${v('--serif')}`; ctx.fillText('x', W - P.r - 10, H - P.b - 8);
+  // the limit point
+  ctx.strokeStyle = v('--coral'); ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath();
+  ctx.moveTo(sx(EE), sy(0)); ctx.lineTo(sx(EE), sy(Y1)); ctx.moveTo(sx(0), sy(IE)); ctx.lineTo(sx(X1), sy(IE)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = v('--coral'); ctx.font = `italic 13px ${v('--serif')}`; ctx.fillText('x = e⁻ᵉ', sx(EE) + 6, sy(Y1) + 12);
+  // shorter towers, then this one
+  for (let k = 1; k < n; k++) curve(k, `rgba(127,168,230,${(0.12 + 0.3 * k / n).toFixed(2)})`, 1);
+  curve(n, v('--gold'), 2.4);
+  // lowest points so far
+  ctx.fillStyle = v('--green');
+  for (let k = 2; k <= n; k += 2) { const m = MIN[k]; ctx.globalAlpha = k === n ? 1 : 0.55; ctx.beginPath(); ctx.arc(sx(m.x), sy(m.y), k === n ? 5 : 3, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+function readout() {
+  const r = document.getElementById('readout');
+  if (n === 1) r.innerHTML = '<span>Height 1 is just the line <b>y = x</b>.</span>';
+  else if (n % 2) r.innerHTML = '<span>Odd height: no lowest point. The curve falls toward <b>0</b> as x → 0.</span>';
+  else { const m = MIN[n]; r.innerHTML = `<span>Lowest point at <b>x = ${m.x.toFixed(4)}</b>, height <b>${m.y.toFixed(4)}</b></span>` +
+    `<span>still ${(m.x - EE).toFixed(4)} to the right of e⁻ᵉ</span>`; }
+}
+const slider = document.getElementById('h'), hn = document.getElementById('hn');
+function set(k) { n = k; slider.value = k; hn.textContent = k; draw(); readout(); }
+slider.addEventListener('input', () => set(+slider.value));
+let timer = null; const play = document.getElementById('play');
+play.addEventListener('click', () => {
+  if (timer) { clearInterval(timer); timer = null; play.textContent = 'Grow it'; return; }
+  if (n >= 60) set(1);
+  if (reduce) { set(60); return; }
+  play.textContent = 'Pause';
+  timer = setInterval(() => { if (n >= 60) { clearInterval(timer); timer = null; play.textContent = 'Grow it'; return; } set(n + 1); }, 260);
+});
+
+/* ---------- side plot: x_min against height, log scale ---------- */
+const pv = document.getElementById('path'), pc = pv.getContext('2d');
+const PATH = []; for (let k = 2; k <= 400; k += 2) PATH.push([k, k <= 60 ? MIN[k].x : null]);
+let fill = 62; function more() {                         // tall towers are slow: fill them in a bit at a time
+  const end = Math.min(400, fill + 40);
+  for (let k = fill; k <= end; k += 2) PATH[k / 2 - 1][1] = minimum(k).x;
+  fill = end + 2; drawPath(); if (fill <= 400) (window.requestIdleCallback || setTimeout)(more);
+}
+function drawPath() {
+  const d = Math.min(devicePixelRatio || 1, 2), w = pv.clientWidth, h = pv.clientHeight, p = { l: 44, r: 14, t: 12, b: 30 };
+  pv.width = w * d; pv.height = h * d; pc.setTransform(d, 0, 0, d, 0, 0); pc.clearRect(0, 0, w, h);
+  const lx = k => p.l + Math.log(k / 2) / Math.log(200) * (w - p.l - p.r), ly = x => h - p.b - (x - 0.04) / (0.40 - 0.04) * (h - p.t - p.b);
+  pc.strokeStyle = v('--line'); pc.beginPath(); pc.moveTo(p.l, p.t); pc.lineTo(p.l, h - p.b); pc.lineTo(w - p.r, h - p.b); pc.stroke();
+  pc.fillStyle = v('--soft'); pc.font = `12px ${v('--sans')}`; pc.textAlign = 'center';
+  [2, 4, 10, 20, 50, 100, 200, 400].forEach(k => pc.fillText(k, lx(k), h - p.b + 18));
+  pc.textAlign = 'right'; [0.1, 0.2, 0.3, 0.4].forEach(x => pc.fillText(x.toFixed(1), p.l - 8, ly(x) + 4));
+  pc.strokeStyle = v('--coral'); pc.setLineDash([3, 4]); pc.beginPath(); pc.moveTo(p.l, ly(EE)); pc.lineTo(w - p.r, ly(EE)); pc.stroke(); pc.setLineDash([]);
+  pc.fillStyle = v('--coral'); pc.textAlign = 'right'; pc.font = `italic 13px ${v('--serif')}`; pc.fillText('e⁻ᵉ ≈ 0.066', w - p.r, ly(EE) - 6);
+  pc.fillStyle = v('--green'); PATH.forEach(([k, x]) => { if (x == null) return; pc.beginPath(); pc.arc(lx(k), ly(x), 2.2, 0, 7); pc.fill(); });
+  pc.fillStyle = v('--soft'); pc.textAlign = 'left'; pc.font = `12px ${v('--sans')}`; pc.fillText('height (log scale)', p.l + 6, p.t + 10);
+}
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { draw(); drawPath(); }, 120); });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { set(2); drawPath(); setTimeout(more, 400); });
+</script>
+</body>
+</html>
