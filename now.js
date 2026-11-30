@@ -185,6 +185,6 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
   }
 
   poll(); github(); studywith();
-  setInterval(() => { if (!document.hidden) poll(); }, 60e3);
+  setInterval(() => { if (!document.hidden) poll(); }, 30e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
 }
