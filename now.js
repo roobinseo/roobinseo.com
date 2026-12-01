@@ -40,6 +40,14 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
   const player = $('np'), cover = $('np-cover'), music = $('np-music'), day = $('np-day');
   let act = ACTS.away, tz = 'America/Los_Angeles';
 
+  // If the browser still holds an older copy of the page, build the playlist markup this script expects.
+  if (day && !$('np-sched')) {
+    day.querySelectorAll('#np-suns, #np-strip, #np-hours').forEach(e => e.remove());
+    const more = document.createElement('button'); more.type = 'button'; more.className = 'more'; more.id = 'np-more'; more.hidden = true;
+    const ol = document.createElement('ol'); ol.className = 'sched'; ol.id = 'np-sched';
+    const totals = $('np-totals'); totals ? totals.before(more, ol) : day.append(more, ol);
+  }
+
   /* ---------- the cover: a small spin grid whose temperature follows the activity ---------- */
   const ctx = cover.getContext('2d'), N = 12, th = new Float32Array(N * N);
   let T = 0.1, t = 0, raf = 0, onScreen = true;
