@@ -34,7 +34,7 @@ export function createHopfield(canvas, { memories, home = memories[0].id, reduce
     const xi = pats[cur];
     s = new Int8Array(N); d = new Float32Array(N); heat = new Float32Array(N);
     for (let i = 0; i < N; i++) { s[i] = Math.random() < 0.62 ? xi[i] : -xi[i]; d[i] = s[i]; }
-    overlap(); ready = true;
+    overlap(); ready = true; full = true;
   }
   function sweep(frac) {
     const xi = pats[cur], n = Math.floor(N * frac);
@@ -48,14 +48,22 @@ export function createHopfield(canvas, { memories, home = memories[0].id, reduce
     for (let i = 0; i < N; i++) heat[i] = heat[i] > 0.001 ? heat[i] * 0.975 : 0;
   }
   const UP = ['rgba(232,183,48,0.4)', 'rgba(232,183,48,0.7)', 'rgba(244,206,96,0.92)', '#FBE7A6'];
+  /* Only spins that are still turning get redrawn: clear their own cell, draw the new stroke.
+     A full redraw happens after build (and on resize). */
+  let full = true;
   function draw() {
-    ctx.clearRect(0, 0, W, H);                       // transparent: the real sky (skyview.js) shows through
     const L = S * 0.36, buckets = [[], [], [], [], []];
+    if (full) ctx.clearRect(0, 0, W, H);             // transparent: the real sky (skyview.js) shows through
     for (let i = 0; i < N; i++) {
-      d[i] += (s[i] - d[i]) * 0.22;
+      const diff = s[i] - d[i];
+      if (!full && diff === 0) continue;
+      d[i] = Math.abs(diff) < 0.004 ? s[i] : d[i] + diff * 0.22;
+      if (!full) ctx.clearRect((i % C) * S, ((i / C) | 0) * S, S, S);
       buckets[d[i] < 0 ? 0 : Math.min(4, 1 + Math.floor(d[i] * 4))].push(i);
     }
+    full = false;
     buckets.forEach((list, b) => {
+      if (!list.length) return;
       ctx.strokeStyle = b === 0 ? 'rgba(127,168,230,0.28)' : UP[b - 1];
       ctx.lineWidth = b >= 3 ? 2 : 1.2;
       ctx.beginPath();
@@ -67,7 +75,7 @@ export function createHopfield(canvas, { memories, home = memories[0].id, reduce
       ctx.stroke();
     });
   }
-  function settle() { for (let i = 0; i < 40; i++) sweep(1); for (let i = 0; i < 25; i++) draw(); }
+  function settle() { for (let i = 0; i < 40; i++) sweep(1); d.set(s); full = true; draw(); }
   function loop() { if (running && ready) { Tb += (Tgoal - Tb) * 0.02; sweep(0.35); draw(); } requestAnimationFrame(loop); }
 
   const warm = e => {

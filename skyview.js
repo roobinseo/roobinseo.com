@@ -134,8 +134,9 @@ export function createSky({ canvas, els, reduce }) {
   async function loadISS() {
     try {
       const el = await cached('sky-iss', 6, async () => {
-        try { return (await getJSON('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=json'))[0]; }
-        catch { const t = await getJSON('https://api.wheretheiss.at/v1/satellites/25544/tles'); return sky.fromTLE(t.line1, t.line2); }
+        // wheretheiss.at first: CelesTrak refuses repeat downloads from one address within a couple of hours.
+        try { const t = await getJSON('https://api.wheretheiss.at/v1/satellites/25544/tles'); return sky.fromTLE(t.line1, t.line2); }
+        catch { return (await getJSON('https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=json'))[0]; }
       });
       orbitAt = sky.orbit(el);
       nextPasses = sky.passes(orbitAt, new Date(), 96);

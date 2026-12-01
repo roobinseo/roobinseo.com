@@ -172,7 +172,7 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
     if (d.work && d.work.text) { w.hidden = false; $('np-work-text').textContent = d.work.text; $('np-work-at').textContent = ago(d.work.at); }
     else w.hidden = true;
 
-    section.hidden = false;
+    section.hidden = false; section.classList.remove('loading');
     onChange({ key: k, act, status: d.status, color: v(act.col) });
     wake(); if (reduce) frame();
   }
@@ -180,8 +180,9 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
   async function poll() {
     try {
       const r = await fetch(api, { cache: 'no-store' });
-      if (r.ok) render(await r.json());
-    } catch { /* keep whatever is showing */ }
+      if (!r.ok) throw new Error(r.status);
+      render(await r.json());
+    } catch { if (section.classList.contains('loading')) { section.classList.remove('loading'); section.hidden = true; } }   // never loaded: fold away
   }
 
   /* ---------- recent work from public GitHub commits ---------- */
@@ -190,7 +191,7 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
     try {
       let items = JSON.parse(sessionStorage.getItem(KEY) || 'null');
       if (!items || Date.now() - items.at > 10 * 60e3) {
-        const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=3`), repos = res.ok ? await res.json() : [];
+        const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=3`), repos = (res.ok ? await res.json() : []).filter(r => r.size > 0);   // empty repos have no commits (GitHub answers 409)
         const lists = await Promise.all(repos.map(r => fetch(`https://api.github.com/repos/${r.full_name}/commits?per_page=4`).then(x => x.ok ? x.json() : []).then(cs =>
           (Array.isArray(cs) ? cs : []).map(c => ({ msg: c.commit.message.split('\n')[0], repo: r.name, at: Date.parse(c.commit.author.date), url: c.html_url })))));
         items = { at: Date.now(), list: lists.flat().filter(c => !/^(create|delete|update) cname$/i.test(c.msg)).sort((a, b) => b.at - a.at).slice(0, 3) };
