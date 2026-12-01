@@ -76,7 +76,8 @@ export function createHopfield(canvas, { memories, home = memories[0].id, reduce
     });
   }
   function settle() { for (let i = 0; i < 40; i++) sweep(1); d.set(s); full = true; draw(); }
-  function loop() { if (running && ready) { Tb += (Tgoal - Tb) * 0.02; sweep(0.35); draw(); } requestAnimationFrame(loop); }
+  let last = 0;                                       // 30 frames a second is plenty for spins
+  function loop(now) { if (running && ready && now - last > 30) { last = now; Tb += (Tgoal - Tb) * 0.02; sweep(0.5); draw(); } requestAnimationFrame(loop); }
 
   const warm = e => {
     if (!ready) return;

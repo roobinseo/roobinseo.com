@@ -113,7 +113,8 @@ export function coffee(canvas, { ink, steam, reduce }) {
     }
     g.flush();
   }
-  function loop(now) { if (running) draw(now); requestAnimationFrame(loop); }
+  let last = 0;
+  function loop(now) { if (running && now - last > 30) { last = now; draw(now); } requestAnimationFrame(loop); }
   build(); draw(0);
   addEventListener('resize', () => { build(); draw(performance.now()); });
   if (!reduce) { whenVisible(canvas, v => running = v); requestAnimationFrame(loop); }
