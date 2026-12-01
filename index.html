@@ -87,6 +87,26 @@
   .nowdot::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
   .nowdot:hover { text-decoration:underline; text-underline-offset:3px; }
   .nowdot[hidden] { display:none; }
+  /* sky */
+  .sky { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:18px; align-items:stretch; }
+  .sky-chart { display:flex; flex-direction:column; }
+  .sky-chart canvas { width:100%; flex:1; min-height:260px; display:block; }
+  .sky-key { display:flex; align-items:center; gap:6px; font-weight:400; }
+  .sky-key i { display:inline-block; width:16px; margin-left:8px; border-top:2px solid; }
+  .sky-key .ks { border-color:var(--gold); } .sky-key .km { border-top:2px dashed #E9E4D4; } .sky-key .ki { border-top:5px solid var(--blue); width:8px; }
+  .sky-list { list-style:none; margin:0; display:flex; flex-direction:column; }
+  .sky-list li { padding:12px 0; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:2px; }
+  .sky-list li:first-child { border-top:0; padding-top:2px; }
+  .sky-list li[hidden] { display:none; }
+  .sky-list b { font:400 21px/1.25 var(--serif); }
+  .sky-list small { color:var(--soft); font-size:13.5px; display:block; }
+  .sky-list .sk { font-size:13px; color:var(--soft); }
+  #sky-wxbox { display:block; margin-top:2px; } #sky-wxbox[hidden] { display:none; }
+  .sky-moon { flex-direction:row !important; align-items:center; gap:14px !important; }
+  #sky-m { width:44px; height:44px; flex:none; }
+  .sky-moon > span { display:flex; flex-direction:column; gap:2px; }
+  #sky-light { font:italic 400 15px var(--serif); color:var(--ink); margin-top:4px; }
+  @media (max-width:900px) { .sky { grid-template-columns:1fr; } .sky-key { display:none; } }
   .foot nav { display:flex; gap:20px; } .foot a { color:var(--soft); }
   .foot { padding-bottom:40px; }
 
@@ -113,7 +133,7 @@
   <canvas class="spins" id="spins" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="bar">
-      <nav aria-label="Sections"><a href="#now">Now</a><a href="#systems">Systems</a><a href="#activity">Activity</a><a href="#contact">Contact</a></nav>
+      <nav aria-label="Sections"><a href="#now">Now</a><a href="#sky">Sky</a><a href="#systems">Systems</a><a href="#activity">Activity</a><a href="#contact">Contact</a></nav>
       <div class="status"><span class="live">Open to collaborations and coffee chats</span><a class="nowdot" id="nowdot" href="#now" hidden></a><span>Berkeley, CA <span id="clock"></span></span></div>
     </div>
   </div>
@@ -173,6 +193,22 @@
       </div>
     </div>
   </section>
+  <section id="sky">
+    <div class="head"><h2>The sky over Berkeley</h2><p>Where the Sun, the Moon and the space station are from Berkeley today, worked out in your browser from their orbits.</p></div>
+    <div class="sky">
+      <article class="panel sky-chart">
+        <h3 class="ph"><span>Height above the horizon today</span><span class="sky-key"><i class="ks"></i>Sun <i class="km"></i>Moon <i class="ki"></i>ISS overhead, bright when visible</span></h3>
+        <canvas id="sky-c" role="img" aria-label="Altitude of the Sun and Moon over Berkeley through today, with the current time marked"></canvas>
+      </article>
+      <ul class="panel sky-list">
+        <li><span class="sk">Berkeley time</span><b id="sky-clock"></b><span id="sky-wxbox" hidden><span id="sky-wx"></span><small id="sky-wxm"></small></span></li>
+        <li><span class="sk">Sun</span><b id="sky-sun"></b><small id="sky-day"></small><small id="sky-light"></small></li>
+        <li class="sky-moon"><canvas id="sky-m" aria-hidden="true"></canvas><span><span class="sk">Moon</span><b id="sky-moon"></b><small id="sky-mn"></small></span></li>
+        <li id="sky-issbox" hidden><span class="sk">International Space Station</span><b id="sky-iss"></b><small id="sky-far"></small><small id="sky-pass"></small></li>
+      </ul>
+    </div>
+  </section>
+
   <section id="systems">
     <div class="head"><h2>Systems</h2><p>In a <a href="/hopfield/">Hopfield network</a>, memories are valleys in an energy landscape. Each of my sites is one. Pick a valley and the state rolls into it.</p></div>
     <div class="panel land">
@@ -262,6 +298,7 @@ import { drawStack, fmt } from './plot.js';
 import { coupling, coffee } from './spinart.js';
 import { nextFact } from './facts.js';
 import { createNow } from './now.js';
+import { createSky } from './skyview.js';
 
 const factEl = document.getElementById('fact');
 factEl.textContent = nextFact();
@@ -294,6 +331,11 @@ if (nowApi) createNow({ section: nowSec, api: nowApi, reduce, onChange: ({ act, 
   nowDot.textContent = act.name; nowDot.style.setProperty('--c', color);
   nowDot.setAttribute('aria-label', `Right now: ${act.name}`);
 } });
+
+const $ = id => document.getElementById(id);
+createSky({ canvas: $('sky-c'), moonCanvas: $('sky-m'), reduce, els: { clock: $('sky-clock'), wx: $('sky-wx'), wxMore: $('sky-wxm'), wxBox: $('sky-wxbox'),
+  sun: $('sky-sun'), day: $('sky-day'), light: $('sky-light'), moon: $('sky-moon'), moonNext: $('sky-mn'),
+  iss: $('sky-iss'), issFar: $('sky-far'), pass: $('sky-pass'), issBox: $('sky-issbox') } });
 
 coupling(document.getElementById('art-couple'), { gold: v('--gold'), reduce, trigger: document.getElementById('collab') });
 coffee(document.getElementById('art-coffee'), { ink: v('--ink'), steam: 'rgba(238,143,107,A)', reduce });
