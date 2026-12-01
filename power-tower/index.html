@@ -44,8 +44,7 @@
   .side canvas { width:100%; height:260px; display:block; }
   .side h3 { font:500 13.5px var(--sans); color:var(--soft); margin:0 0 10px; display:flex; justify-content:space-between; gap:12px; }
 
-  .callout { border-left:3px solid var(--gold); padding:4px 0 4px 18px; margin:28px 0; }
-  .callout p { margin:0; font-style:italic; }
+  .cap { font:400 15px/1.55 var(--sans) !important; color:var(--soft); }
   .foot { margin-top:80px; }
   @media (max-width:640px) { .lab canvas { height:320px; } .side canvas { height:220px; } article p { font-size:17px; } }
 </style>
@@ -56,9 +55,7 @@
 
   <article>
     <h1>Where does the bottom of <span class="m">x<sup>x<sup>x<sup>…</sup></sup></sup></span> go?</h1>
-    <p class="dek">Stack the same number on itself as a tower of exponents, then make the tower taller. Its lowest point moves. Here's where it goes.</p>
-
-    <p>Take a positive number <i>x</i> and build a tower: <i>x</i>, then <i>x<sup>x</sup></i>, then <i>x<sup>x<sup>x</sup></sup></i>, and so on, always evaluating from the top down. Call the tower with <i>n</i> copies of <i>x</i> its height-<i>n</i> tower. Slide the height below and watch the curve change shape.</p>
+    <p class="dek">Stack <i>x</i> on itself <i>n</i> times. Even towers have a lowest point, and it slides toward <i>x</i> = <i>e</i><sup>−<i>e</i></sup> as the tower grows. Drag or press Grow it.</p>
 
     <div class="panel lab">
       <canvas id="plot" aria-label="Graph of the power tower of the chosen height for x between 0 and 1.5"></canvas>
@@ -77,27 +74,12 @@
       </div>
     </div>
 
-    <h2>Height 2: the familiar one</h2>
-    <p>The height-2 tower is <i>x<sup>x</sup></i>. Write it as <i>e</i><sup><i>x</i> ln <i>x</i></sup>; the exponent <i>x</i> ln <i>x</i> is smallest where its derivative ln <i>x</i> + 1 is zero, at <i>x</i> = 1/<i>e</i> ≈ 0.368. That's the bottom of the curve, and its height is <i>e</i><sup>−1/<i>e</i></sup> ≈ 0.692.</p>
-
-    <h2>Odd heights have no bottom</h2>
-    <p>Set the height to 3. As <i>x</i> shrinks toward 0, <i>x<sup>x</sup></i> climbs toward 1, so <i>x</i><sup><i>x<sup>x</sup></i></sup> behaves like <i>x</i><sup>1</sup> and sinks to 0. Every odd height does the same: the curve just keeps falling toward the corner, so there is no lowest point to track. The interesting towers are the even ones.</p>
-
-    <h2>Even heights: the bottom slides left</h2>
-    <p>For heights 2, 4, 6, … each curve has a genuine valley, and every new pair of x's pushes it further left and a little lower. Press <b>Grow it</b> and follow the green dots: they march toward one point and get there more and more slowly.</p>
-
     <div class="panel side">
       <h3><span>Where the lowest point sits, by height</span><span>even heights 2 to 400</span></h3>
       <canvas id="path" aria-label="The x position of the minimum against tower height, approaching e to the minus e"></canvas>
     </div>
 
-    <p>That point is (<i>e</i><sup>−<i>e</i></sup>, 1/<i>e</i>) ≈ (0.066, 0.368). It isn't arbitrary. Euler showed the infinitely tall tower only settles to a single value when <i>e</i><sup>−<i>e</i></sup> ≤ <i>x</i> ≤ <i>e</i><sup>1/<i>e</i></sup>. Below <i>e</i><sup>−<i>e</i></sup>, the even and odd towers stop agreeing and split into two separate limits. The valley of the even towers is being pulled toward exactly that edge, where the infinite tower is worth 1/<i>e</i>.</p>
-
-    <div class="callout"><p>The approach is painfully slow. At height 100 the bottom is still at x ≈ 0.081, and at height 1000 it's at about 0.068.</p></div>
-
-    <h2>What I found</h2>
-    <p>From October 2024 to May 2025, working with E. Pfauth, I tracked this minimum numerically, height by height. The obvious guesses fail: neither a power law nor an exponential fits how the minimum creeps toward its limit. What does line up is geometry: the minima sit on critical points of related curves such as <i>x<sup>x</sup></i> = <i>y<sup>y</sup></i>.</p>
-    <p>Everything on this page is computed live in your browser, the same way: evaluate the tower from the top down, then search for the lowest point.</p>
+    <p class="cap">Computed live in your browser. Research with E. Pfauth, Oct 2024 to May 2025: power-law and exponential fits to the minimum both fail. <a href="https://resume.roobinseo.com/#ev-tet2">Résumé entry 1.4</a></p>
   </article>
 
   <footer class="foot"><span>Robin Seo, Berkeley, California</span><a href="/">roobinseo.com</a></footer>

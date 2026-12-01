@@ -55,8 +55,7 @@
   .bars i b { position:absolute; inset:0 auto 0 0; background:var(--gold); border-radius:3px; }
   .bars span:nth-child(3n) { color:var(--soft); font-variant-numeric:tabular-nums; text-align:right; min-width:4ch; }
 
-  .callout { border-left:3px solid var(--gold); padding:4px 0 4px 18px; margin:28px 0; }
-  .callout p { margin:0; font-style:italic; }
+  .cap { font:400 15px/1.55 var(--sans) !important; color:var(--soft); }
   .foot { margin-top:80px; }
   @media (max-width:900px) { .lab { grid-template-columns:1fr; } .board { max-width:460px; } }
   @media (max-width:640px) { article p { font-size:17px; } .lab { padding:16px; } }
@@ -68,7 +67,7 @@
 
   <article>
     <h1>How a magnet remembers</h1>
-    <p class="dek">The flickering spins at the top of my homepage are a Hopfield network, a model of memory built from the physics of magnets. Scramble a memory below and watch it come back.</p>
+    <p class="dek">400 spins, three memories stored in their couplings. Pick a letter to scramble it and watch it roll back, draw on the grid, or turn up the heat until it melts.</p>
   </article>
 
   <div class="panel lab">
@@ -110,39 +109,7 @@
   </div>
 
   <article>
-    <h2>400 spins that vote</h2>
-    <p>Each square is a spin, pointing up (gold) or down. In a magnet, a spin lines up with the field made by the spins around it. Here every spin feels every other spin, through a coupling <i>W<sub>ij</sub></i>, so spin <i>i</i> feels the field</p>
-    <p class="eqn">h<sub>i</sub> = Σ<sub>j</sub> W<sub>ij</sub> s<sub>j</sub></p>
-    <p>One at a time, in random order, each spin turns to point along its field. That's the whole rule.</p>
-
-    <h2>Storing a memory is just wiring</h2>
-    <p>To store patterns <i>ξ</i><sup>1</sup>, <i>ξ</i><sup>2</sup>, …, set the couplings with Hebb's rule:</p>
-    <p class="eqn">W<sub>ij</sub> = (1/N) Σ<sub>μ</sub> ξ<sub>i</sub><sup>μ</sup> ξ<sub>j</sub><sup>μ</sup></p>
-    <p>Two squares that match in a memory get pulled toward matching; two that differ get pushed apart. Nothing else is saved anywhere. The memories live entirely in the couplings between every pair of squares.</p>
-
-    <h2>Memories are valleys</h2>
-    <p>Give the network an energy:</p>
-    <p class="eqn">E = −½ Σ<sub>ij</sub> W<sub>ij</sub> s<sub>i</sub> s<sub>j</sub></p>
-    <p>When a spin turns to face its field, <i>E</i> goes down or stays put. It never rises. So the state can only roll downhill, and it stops in a valley. Hebb's rule carves a valley at every stored memory, which is why a scrambled R slides back into R. Watch the energy trace in the lab while it happens.</p>
-    <div class="callout"><p>The network never searches through its memories. Recall is just rolling downhill.</p></div>
-    <p>Flipping every spin leaves <i>E</i> unchanged, so the negative of each memory is a valley too. Scramble hard enough and you'll sometimes land on an inverted letter.</p>
-
-    <h2>Why the letters are two-tone</h2>
-    <p>The first version of this page stored plain letters on a blank background, and recall failed every time. A plain R and S agree on 87% of their squares, mostly empty background, so to the network they're nearly the same memory and their valleys merge. Hebb's rule works best when memories are unrelated. So each letter here flips the colors of its own split: left and right for R, top and bottom for S, a disc for ψ. Now any two of them agree on about half their squares, just like random patterns.</p>
-
-    <h2>Heat melts memories</h2>
-    <p>Now turn up the temperature. A spin follows its field only with probability 1/(1 + <i>e</i><sup>−2<i>h</i>/<i>T</i></sup>), so sometimes it points the wrong way. At low <i>T</i> the memory survives with a little fizz. Near <i>T</i> = 1 it melts: the spins stop agreeing and the letter dissolves into noise. It's the same transition a magnet goes through when it's heated past its Curie point.</p>
-    <div class="callout"><p>Steam is just spins with a high temperature.</p></div>
-
-    <h2>How much can it hold?</h2>
-    <p>Each memory carves its own valley but also roughens every other one. For random patterns, recall holds up to about 0.14 <i>N</i> memories, a result of Amit, Gutfreund and Sompolinsky (1985). With <i>N</i> = 400 that's about 55. Press <b>Add 10 random memories</b> a few times and try to recall R. Somewhere past 50 the valleys blur together and the network lands in spurious states: mixtures that aren't any memory at all.</p>
-
-    <h2>The one on my homepage</h2>
-    <p>The header on my homepage runs a lighter version of this, sized to fill the screen. It holds one memory at a time, my name or whichever site you pick, and adds a pull between neighboring spins, as in the Ising model, so the letters clump like magnetic domains. Moving your cursor heats the spins under it. And its temperature follows my live status: calm when I'm reading, jittery when I'm doom scrolling.</p>
-
-    <h2>Why a physicist cares</h2>
-    <p>In 1982, John Hopfield showed that memory could be described with the physics of disordered magnets, and in 2024 he shared the Nobel Prize in Physics with Geoffrey Hinton. The idea keeps coming back: in 2020, Ramsauer and colleagues showed that the attention step inside transformers is the update rule of a modern Hopfield network. This is the corner of physics I want to work in: neural networks, read as physical systems.</p>
-    <p>Everything on this page runs live in your browser.</p>
+    <p class="cap">A Hopfield network: Hebbian couplings W<sub>ij</sub> = (1/N) Σ<sub>μ</sub> ξ<sub>i</sub><sup>μ</sup> ξ<sub>j</sub><sup>μ</sup>, Glauber dynamics at temperature T. Memories melt near T = 1, and recall breaks down past about 0.14 N ≈ 55 memories. The header on <a href="/">my homepage</a> runs a lighter version of this. Computed live in your browser.</p>
   </article>
 
   <footer class="foot"><span>Robin Seo, Berkeley, California</span><a href="/">roobinseo.com</a></footer>
