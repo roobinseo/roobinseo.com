@@ -92,42 +92,28 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
     const g = c.createLinearGradient(0, 0, w, 0);
     stops.forEach(([col, f]) => g.addColorStop(f, col));
     c.fillStyle = g; c.globalAlpha = 0.85; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
-    // One continuous trace: its roughness is the activity's temperature (calm sleep, jagged doom scrolling).
-    const mid = h / 2, nowX = Math.min(w, (now - d0) / D * w), at = x => d0 + D * x / w;
-    const vn = u => { const i0 = Math.floor(u), f = u - i0, s2 = f * f * (3 - 2 * f); return hash(i0) + (hash(i0 + 1) - hash(i0)) * s2; };
-    const segAt = t => { for (const s of segs) if (t >= s.from && t < s.to) return s; return null; };
-    const yAt = (x, T) => {
-      const amp = (mid - 5) * (0.06 + 0.94 * Math.min(1, T / 1.6) ** 0.75), fq = 0.035 + 0.22 * T;
-      return mid - amp * (0.65 * vn(x * fq) + 0.35 * vn(x * fq * 2.7 + 50));
-    };
-    const runs = []; let run = null;
-    for (let x = 0; x <= nowX; x += 1) {
-      const sg = segAt(at(x)), a = sg && ACTS[sg.k], key = sg ? sg.k : '-';
-      const y = !a ? mid : a.mode === 'breathe' ? mid - 3.5 * Math.sin(x * 0.11) : yAt(x, a.T);
-      if (!run || run.key !== key) { run = { key, a, pts: run ? [run.pts[run.pts.length - 1]] : [] }; runs.push(run); }
-      run.pts.push([x, y]);
+    const n = Math.max(48, Math.min(144, Math.floor(w / 5))), step = w / n, L = h * 0.32;
+    lastStrip.bins = [];
+    for (let i = 0; i < n; i++) {
+      const t0 = d0 + D * i / n, t1 = d0 + D * (i + 1) / n, x = (i + 0.5) * step, y = h / 2;
+      let best = null, ov = 0;
+      for (const s of segs) { const o = Math.min(s.to, t1) - Math.max(s.from, t0); if (o > ov) { ov = o; best = s; } }
+      lastStrip.bins.push({ t0, s: best });
+      let col, len, ang, lw = 1.6;
+      if (t0 > now) { col = 'rgba(220,228,238,.13)'; len = L * 0.35; ang = 0; lw = 1.2; }
+      else if (!best) { col = 'rgba(127,168,230,.28)'; len = L * 0.55; ang = hash(i) * 0.25; lw = 1.2; }
+      else { const a = ACTS[best.k]; col = v(a.col); len = L; ang = hash(i) * Math.min(1.45, a.T * 0.9); lw = a.chaos ? 2 : 1.8; }
+      const dx = Math.sin(ang) * len, dy = Math.cos(ang) * len;
+      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x - dx, y + dy); c.lineTo(x + dx, y - dy); c.stroke();
     }
-    for (const r of runs) {
-      if (r.pts.length < 2) continue;
-      const col = r.a ? v(r.a.col) : 'rgba(127,168,230,.3)';
-      if (r.a) {                                     // soft fill between the trace and the midline
-        c.beginPath(); c.moveTo(r.pts[0][0], mid); r.pts.forEach(([x, y]) => c.lineTo(x, y)); c.lineTo(r.pts[r.pts.length - 1][0], mid); c.closePath();
-        c.fillStyle = col; c.globalAlpha = 0.18; c.fill(); c.globalAlpha = 1;
-      }
-      c.beginPath(); r.pts.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y));
-      c.strokeStyle = col; c.lineWidth = r.a ? 1.8 : 1.2; c.lineJoin = 'round'; c.stroke();
-    }
-    c.setLineDash([2, 5]); c.strokeStyle = 'rgba(220,228,238,.16)'; c.lineWidth = 1;
-    c.beginPath(); c.moveTo(nowX, mid); c.lineTo(w, mid); c.stroke(); c.setLineDash([]);
-    c.lineCap = 'round';
     const nx = (now - d0) / D * w;
     c.strokeStyle = v('--ink'); c.globalAlpha = 0.7; c.lineWidth = 1; c.beginPath(); c.moveTo(nx, 2); c.lineTo(nx, h - 2); c.stroke(); c.globalAlpha = 1;
   }
   function hover(e) {
-    const cv = e.currentTarget; if (!lastStrip) return;
-    const t = lastStrip.d0 + 86400e3 * Math.max(0, Math.min(1, e.offsetX / cv.clientWidth));
-    const sg = lastStrip.segs.find(x => t >= x.from && t < x.to);
-    cv.title = t > lastStrip.now ? `${clock(t)}, later today` : sg ? `${ACTS[sg.k].name}, ${clock(t)}` : `${clock(t)}, no update`;
+    const cv = e.currentTarget, b = lastStrip?.bins; if (!b) return;
+    const i = Math.min(b.length - 1, Math.max(0, Math.floor(e.offsetX / cv.clientWidth * b.length))), bin = b[i];
+    cv.title = bin.t0 > lastStrip.now ? `${clock(bin.t0)}, later today` : bin.s ? `${ACTS[bin.s.k].name}, ${clock(bin.t0)}` : `${clock(bin.t0)}, no update`;
   }
   { let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawStrip, 150); }); }
 
