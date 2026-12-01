@@ -32,11 +32,17 @@
 
 .day { padding:20px 22px; }
 .day[hidden] { display:none; }
-.strip { display:flex; height:34px; border-radius:4px; overflow:hidden; gap:2px; }
-.strip span { background:var(--c); min-width:3px; }
+.strip { position:relative; height:42px; border-radius:4px; overflow:hidden; background:var(--bg); }
+.strip span { position:absolute; top:10px; bottom:10px; background:var(--c); border-radius:2px; box-shadow:0 0 0 1px rgba(14,26,44,.6); }
 .strip span:hover { filter:brightness(1.2); }
 .strip span.cur { background:repeating-linear-gradient(90deg,var(--c) 0 6px,transparent 6px 9px); }
-.hours { display:flex; justify-content:space-between; font-size:12px; color:var(--soft); margin-top:6px; font-variant-numeric:tabular-nums; }
+.strip .later { position:absolute; top:0; bottom:0; right:0; background:rgba(14,26,44,.55); }
+.strip .nowl { position:absolute; top:0; bottom:0; width:1.5px; background:var(--ink); }
+.hours, .suns { position:relative; height:18px; font-size:12px; color:var(--soft); font-variant-numeric:tabular-nums; }
+.hours { margin-top:6px; } .suns { margin-bottom:4px; }
+.hours span, .suns span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
+.hours span:first-child { transform:none; } .hours span:last-child { transform:translateX(-100%); }
+.suns span { font:italic 400 13px var(--serif); color:var(--gold); }
 .totals { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:16px !important; font-size:14px; }
 .totals li { display:flex; align-items:center; gap:8px; }
 .totals li::before { content:""; width:10px; height:10px; border-radius:2px; background:var(--c); }

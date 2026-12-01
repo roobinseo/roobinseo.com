@@ -89,6 +89,10 @@
   .nowdot[hidden] { display:none; }
   /* sky: the real Berkeley sky behind the hero, with the numbers in a popover */
   .hero .bar { z-index:5; }
+  body { overflow-x:clip; }
+  #now { position:relative; isolation:isolate; }
+  #now::before { content:""; position:absolute; z-index:-1; top:0; height:min(820px, 100%); left:50%; width:100vw; transform:translateX(-50%);
+    background:linear-gradient(to bottom, rgb(var(--sky-low, 14 26 44)) 0, rgb(var(--sky-low, 14 26 44) / .55) 35%, rgb(14 26 44 / 0) 100%); pointer-events:none; }
   canvas.skybg { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
   .skywrap { position:relative; }
   .skybtn { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; display:inline-flex; gap:8px; align-items:baseline; }
@@ -183,6 +187,7 @@
         </article>
         <article class="panel day" id="np-day" hidden>
           <h3 class="ph"><span>Today's playlist</span><span id="np-date"></span></h3>
+          <div class="suns" id="np-suns" aria-hidden="true"></div>
           <div class="strip" id="np-strip"></div>
           <div class="hours" id="np-hours"></div>
           <ul class="totals" id="np-totals"></ul>

@@ -30,6 +30,7 @@ const SAYS = {   // what the note line says when there is no note
   sleeping: 'Back in the morning.', away: "Haven't checked in for a while.", offline: 'Off the grid for now.',
   doom: 'Send help.', free: 'Say hi.',
 };
+import * as sky from './sky.js';
 const GITHUB_USER = 'roobinseo';
 const STUDYWITH_FEED = 'https://studywith.roobinseo.com/rss.xml';
 
@@ -109,22 +110,36 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
     if (segs.length && d.status !== 'offline') {
       day.hidden = false;
       $('np-date').textContent = new Date(d.now).toLocaleDateString('en-US', { timeZone: tz, weekday: 'long', month: 'short', day: 'numeric' });
+      // A real clock of the day, midnight to midnight, drawn over Berkeley's sky for each hour.
       const strip = $('np-strip'), totals = $('np-totals'), sum = {};
+      const { start: d0 } = sky.localDay(new Date(d.now)), D = 86400e3, pct = t => ((t - d0) / D * 100).toFixed(3) + '%';
+      const stops = [];
+      for (let i = 0; i <= 72; i++) {
+        const t = d0 + D * i / 72, a = sky.sun(new Date(t)).alt;
+        const f = Math.max(0, Math.min(1, (a + 10) / 20)), dusk = Math.max(0, 1 - Math.abs(a + 2) / 9);
+        const c = [11 + 30 * f + 70 * dusk, 22 + 50 * f + 25 * dusk, 38 + 82 * f + 10 * dusk].map(Math.round);
+        stops.push(`rgb(${c}) ${(i / 72 * 100).toFixed(2)}%`);
+      }
+      strip.style.background = `linear-gradient(90deg, ${stops.join(',')})`;
       strip.replaceChildren(); totals.replaceChildren();
       segs.forEach((s, i) => {
         const mins = Math.round((s.to - s.from) / 60e3), a = ACTS[s.k], sp = el('span');
-        sp.style.flex = mins; sp.style.setProperty('--c', v(a.col));
+        sp.style.left = pct(s.from); sp.style.width = `max(2px, ${((s.to - s.from) / D * 100).toFixed(3)}%)`;
+        sp.style.setProperty('--c', v(a.col));
         sp.title = `${a.name}, ${clock(s.from)}, ${dur(mins)}`;
         if (i === segs.length - 1 && d.status === 'live' && d.activity && s.k === d.activity.k) sp.className = 'cur';
         strip.appendChild(sp); sum[s.k] = (sum[s.k] || 0) + mins;
       });
+      const later = el('i', 'later'); later.style.left = pct(d.now); strip.appendChild(later);
+      const nowl = el('i', 'nowl'); nowl.style.left = pct(d.now); strip.appendChild(nowl);
       Object.entries(sum).sort((a, b) => b[1] - a[1]).forEach(([k2, mins]) => {
         const a = ACTS[k2], li = el('li', a.chaos ? 'chaos' : '');
         li.style.setProperty('--c', v(a.col)); li.append(a.name + ' ', el('b', '', dur(mins))); totals.appendChild(li);
       });
-      const a = segs[0].from, b = segs[segs.length - 1].to, ticks = $('np-hours');
-      const span = b - a, fr = span < 40 * 60e3 ? [0, 1] : span < 3 * 3600e3 ? [0, .5, 1] : [0, .25, .5, .75, 1];
-      ticks.replaceChildren(...fr.map(f => el('span', '', f === 1 ? 'now' : (span < 5 * 3600e3 ? clock : hour)(a + span * f))));
+      const ticks = $('np-hours'), suns = $('np-suns'), st = sky.sunTimes(new Date(d.now));
+      ticks.replaceChildren(...[0, 6, 12, 18, 24].map(h => { const e = el('span', '', h % 24 === 0 ? '12 am' : h === 12 ? 'noon' : hour(d0 + h * 3600e3)); e.style.left = (h / 24 * 100) + '%'; return e; }));
+      suns.replaceChildren(...[['sunrise', st.rise], ['sunset', st.set]].filter(x => x[1]).map(([n, t]) => {
+        const e = el('span', '', `${n} ${clock(+t)}`); e.style.left = pct(+t); return e; }));
     } else day.hidden = true;
 
     const w = $('np-work');

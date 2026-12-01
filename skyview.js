@@ -59,6 +59,7 @@ export function createSky({ canvas, els, reduce }) {
     const g = c.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, `rgb(${mix(NIGHT, DAY, f * 0.8)})`); g.addColorStop(1, `rgb(${mix(NIGHT, DAY, f)})`);
     c.fillStyle = g; c.fillRect(0, 0, w, h);
+    document.documentElement.style.setProperty('--sky-low', mix(NIGHT, DAY, f).join(' '));   // carries on behind "Right now"
 
     const X = sx(+now);
     // Warm band low in the sky around sunrise and sunset.
