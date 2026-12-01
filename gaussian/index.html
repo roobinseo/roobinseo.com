@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Gaussian integral, Feynman's way · Robin Seo</title>
+<meta name="description" content="An interactive walk through the Gaussian integral by differentiating under the integral sign: slide t and watch two areas trade places while their sum stays π/4.">
+<meta property="og:title" content="The Gaussian integral, Feynman's way">
+<meta property="og:description" content="Slide one parameter and watch two areas trade places while their sum stays exactly π/4.">
+<meta property="og:url" content="https://roobinseo.com/gaussian/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://roobinseo.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E1A2C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/base.css">
+<style>
+  .top { display:flex; justify-content:space-between; align-items:center; padding:22px 0; font-size:14.5px; }
+  .top a { color:var(--soft); text-decoration:none; } .top a:hover { color:var(--ink); }
+  article { max-width:760px; }
+  h1 { font:400 clamp(38px, 6vw, 62px)/1.05 var(--serif); margin:48px 0 18px; letter-spacing:-.01em; }
+  .dek { font:italic 400 21px/1.5 var(--serif); color:var(--soft); margin:0 0 36px; max-width:46ch; }
+  article p { font:400 18px/1.65 var(--serif); margin:0 0 18px; }
+  article h2 { font:400 28px/1.2 var(--serif); margin:56px 0 14px; }
+  math { font-family:"STIX Two Math", "STIX Two Text", serif; }
+  .eqn { margin:22px 0 24px; font-size:21px; overflow-x:auto; overflow-y:hidden; padding:4px 0; }
+  .g { color:var(--gold); } .f { color:var(--blue); }
+
+  .lab { margin:8px 0 28px; padding:22px; max-width:1000px; }
+  .plots { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .plots h3 { font:500 13.5px var(--sans); color:var(--soft); margin:0 0 8px; display:flex; justify-content:space-between; gap:10px; }
+  .plots canvas { width:100%; height:240px; display:block; }
+  .sum { margin-top:22px; }
+  .sum h3 { font:500 13.5px var(--sans); color:var(--soft); margin:0 0 8px; }
+  .sumbar { height:34px; border-radius:4px; overflow:hidden; display:flex; align-items:stretch; border:1px solid var(--line); background:var(--bg); }
+  .sumbar .fpart { background:var(--blue); }
+  .sumbar .gpart { background:var(--gold); }
+  .sumbar span { display:flex; align-items:center; padding:0 10px; font:500 13.5px var(--sans); color:#0E1A2C; white-space:nowrap; overflow:hidden; min-width:0; }
+  .ctrl { display:flex; align-items:center; gap:16px; margin-top:18px; flex-wrap:wrap; }
+  .ctrl label { font-size:14px; color:var(--soft); }
+  .ctrl input[type=range] { flex:1; min-width:180px; accent-color:var(--gold); height:28px; }
+  .ctrl output { font:400 30px/1 var(--serif); color:var(--gold); min-width:3.2ch; text-align:right; font-variant-numeric:tabular-nums; }
+  .ctrl button { font:500 14px var(--sans); background:none; color:var(--ink); border:1px solid var(--line); border-radius:20px; padding:6px 14px; cursor:pointer; }
+  .ctrl button:hover { border-color:var(--soft); }
+  .read { display:flex; gap:8px 28px; flex-wrap:wrap; margin-top:14px; font-size:14.5px; color:var(--soft); font-variant-numeric:tabular-nums; }
+  .read b { font-weight:500; }
+
+  .callout { border-left:3px solid var(--gold); padding:4px 0 4px 18px; margin:28px 0; }
+  .callout p { margin:0; font-style:italic; }
+  .foot { margin-top:80px; }
+  @media (max-width:760px) { .plots { grid-template-columns:1fr; } .plots canvas { height:200px; } }
+  @media (max-width:640px) { article p { font-size:17px; } .eqn { font-size:18px; } .lab { padding:16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/">← roobinseo.com</a><a href="https://resume.roobinseo.com/#ev-gauss">On my résumé</a></div>
+
+  <article>
+    <h1>The Gaussian integral, Feynman's way</h1>
+    <p class="dek">No polar coordinates. Just one extra parameter, one derivative, and two areas that trade places while their sum never changes.</p>
+
+    <p>The bell curve <i>e</i><sup>−<i>x</i>²</sup> sits under half of statistics and most of physics, and the area under it is famous:</p>
+    <div class="eqn"><math display="block"><msubsup><mo>∫</mo><mrow><mo>−</mo><mi>∞</mi></mrow><mi>∞</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mrow><mo>√</mo><mi>π</mi></mrow></math></div>
+    <p>The catch is that <i>e</i><sup>−<i>x</i>²</sup> has no antiderivative you can write with ordinary functions, so the usual first-year method doesn't work. Here's a way around it. Slide <i>t</i> and watch.</p>
+  </article>
+
+  <div class="panel lab">
+    <div class="plots">
+      <div>
+        <h3><span>The bell curve, shaded from 0 to <i>t</i></span><span class="g" id="aLab"></span></h3>
+        <canvas id="pg" aria-label="The curve e to the minus x squared, with the area from 0 to t shaded gold"></canvas>
+      </div>
+      <div>
+        <h3><span>The helper's curve, on 0 ≤ <i>x</i> ≤ 1</span><span class="f" id="fLab"></span></h3>
+        <canvas id="pf" aria-label="The curve e to the minus t squared times one plus x squared, over one plus x squared, with its area shaded blue"></canvas>
+      </div>
+    </div>
+    <div class="sum">
+      <h3>F(t) and G(t) together</h3>
+      <div class="sumbar" role="img" id="bar" aria-label=""><span class="fpart" id="fbar">F</span><span class="gpart" id="gbar">G</span></div>
+    </div>
+    <div class="ctrl">
+      <label for="t">Parameter <i>t</i></label>
+      <input type="range" id="t" min="0" max="3" step="0.01" value="0.6" aria-describedby="read">
+      <output id="tOut" for="t">0.60</output>
+      <button type="button" id="play">Send t to ∞</button>
+    </div>
+    <div class="read" id="read" aria-live="polite"></div>
+  </div>
+
+  <article>
+    <h2>Two areas</h2>
+    <p>Here's the setup. Define two functions of a new parameter <i>t</i>:</p>
+    <div class="eqn"><math display="block"><mrow class="f"><mi>F</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mfrac><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup><mo>(</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mo>)</mo></mrow></msup><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mspace width="2em"/><mrow class="g"><mi>G</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msup><mrow><mo>(</mo><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup></math></div>
+    <p><span class="g"><i>G</i></span> is the gold area in the left plot, squared. It's the thing we actually want: as <i>t</i> → ∞ it becomes the square of half the Gaussian integral. <span class="f"><i>F</i></span> is a helper, the blue area on the right. Nobody would think of it on their own; it's chosen because of what happens next.</p>
+
+    <h2>One derivative</h2>
+    <p>Differentiate <span class="f"><i>F</i></span> with respect to <i>t</i>, passing the derivative inside the integral. The 1 + <i>x</i>² cancels:</p>
+    <div class="eqn"><math display="block"><mrow class="f"><msup><mi>F</mi><mo>′</mo></msup><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mn>2</mn><mi>t</mi><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup></mrow></msup><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mo>−</mo><mn>2</mn><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup></mrow></msup><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>u</mi><mn>2</mn></msup></mrow></msup><mspace width="0.2em"/><mi>d</mi><mi>u</mi></math></div>
+    <p>The second step substitutes <i>u</i> = <i>tx</i>. Now differentiate <span class="g"><i>G</i></span> with the chain rule and the fundamental theorem of calculus:</p>
+    <div class="eqn"><math display="block"><mrow class="g"><msup><mi>G</mi><mo>′</mo></msup><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mn>2</mn><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup></mrow></msup><msubsup><mo>∫</mo><mn>0</mn><mi>t</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mspace width="0.2em"/><mi>d</mi><mi>x</mi></math></div>
+    <p>They're the same expression with opposite signs. So <span class="f"><i>F</i>′</span> + <span class="g"><i>G</i>′</span> = 0, and <span class="f"><i>F</i></span> + <span class="g"><i>G</i></span> never changes. That's the bar in the lab: as you slide <i>t</i>, blue turns into gold, but the bar's total length stays put.</p>
+    <div class="callout"><p>The whole trick is to find a quantity that is conserved, then read it off at two ends.</p></div>
+
+    <h2>Read it off at both ends</h2>
+    <p>At <i>t</i> = 0, the gold area is empty, so <span class="g"><i>G</i>(0)</span> = 0, and the helper is an integral every calculus student knows:</p>
+    <div class="eqn"><math display="block"><mrow class="f"><mi>F</mi><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mo>arctan</mo><mn>1</mn><mo>=</mo><mfrac><mi>π</mi><mn>4</mn></mfrac></math></div>
+    <p>So <span class="f"><i>F</i></span> + <span class="g"><i>G</i></span> = π/4 for every <i>t</i>. Now send <i>t</i> to infinity. Every value of the helper's curve is at most <i>e</i><sup>−<i>t</i>²</sup>, so <span class="f"><i>F</i>(<i>t</i>)</span> ≤ (π/4) <i>e</i><sup>−<i>t</i>²</sup> and the blue area vanishes. All of π/4 ends up in gold:</p>
+    <div class="eqn"><math display="block"><msup><mrow><mo>(</mo><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mfrac><mi>π</mi><mn>4</mn></mfrac><mspace width="1.5em"/><mo>⟹</mo><mspace width="1.5em"/><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mspace width="0.2em"/><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mrow><mo>√</mo><mi>π</mi></mrow><mn>2</mn></mfrac></math></div>
+    <p>The bell curve is symmetric, so the whole line gives twice that: √π. Press <b>Send t to ∞</b> to watch it happen. The blue is basically gone by <i>t</i> = 3.</p>
+
+    <h2>Why it's called Feynman's trick</h2>
+    <p>Differentiating under the integral sign is much older than Feynman; Leibniz used it. But Feynman made it famous. He picked it up in high school from an old advanced calculus textbook, and later said it let him do integrals that stumped people trained only in the standard methods. The usual proof of this result squares the integral and switches to polar coordinates. This one stays on the real line the whole time, and the price is inventing the right helper.</p>
+
+    <h2>What I did</h2>
+    <p>In May 2024, I worked through this integral by differentiating under the integral sign instead of switching to polar coordinates. The version above is one standard way to set it up.</p>
+    <p>Every number in the lab is computed live in your browser with Simpson's rule, and the sum stays at π/4 to nine decimal places.</p>
+  </article>
+
+  <footer class="foot"><span>Robin Seo, Berkeley, California</span><a href="/">roobinseo.com</a></footer>
+</div>
+
+<script type="module">
+const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const Q = Math.PI / 4;
+
+function simpson(f, a, b, n = 400) {
+  if (b === a) return 0;
+  const h = (b - a) / n; let s = f(a) + f(b);
+  for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * f(a + i * h);
+  return s * h / 3;
+}
+const bell = x => Math.exp(-x * x);
+const helper = t => x => Math.exp(-t * t * (1 + x * x)) / (1 + x * x);
+const A = t => simpson(bell, 0, t), F = t => simpson(helper(t), 0, 1);
+
+function setup(cv) {
+  const r = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * r; cv.height = h * r; const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
+  return { c, w, h };
+}
+function axes(c, w, h, P, xs, ys, sx, sy, xlab) {
+  c.strokeStyle = v('--line'); c.lineWidth = 1; c.beginPath(); c.moveTo(P.l, P.t); c.lineTo(P.l, h - P.b); c.lineTo(w - P.r, h - P.b); c.stroke();
+  c.fillStyle = v('--soft'); c.font = `12px ${v('--sans')}`; c.textAlign = 'center';
+  xs.forEach(x => c.fillText(x, sx(x), h - P.b + 17));
+  c.textAlign = 'right'; ys.forEach(y => c.fillText(y, P.l - 7, sy(y) + 4));
+  c.textAlign = 'left'; c.font = `italic 14px ${v('--serif')}`; c.fillText(xlab, w - P.r - 10, h - P.b - 8);
+}
+function area(c, f, a, b, sx, sy, fill, steps = 160) {
+  if (b <= a) return;
+  c.fillStyle = fill; c.beginPath(); c.moveTo(sx(a), sy(0));
+  for (let i = 0; i <= steps; i++) { const x = a + (b - a) * i / steps; c.lineTo(sx(x), sy(f(x))); }
+  c.lineTo(sx(b), sy(0)); c.closePath(); c.fill();
+}
+function curve(c, f, a, b, sx, sy, col, w = 2, steps = 240) {
+  c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+  for (let i = 0; i <= steps; i++) { const x = a + (b - a) * i / steps; i ? c.lineTo(sx(x), sy(f(x))) : c.moveTo(sx(x), sy(f(x))); }
+  c.stroke();
+}
+
+let t = 0.6;
+function draw() {
+  const a = A(t), f = F(t), g = a * a;
+  { // bell curve on [-3, 3], gold from 0 to t
+    const { c, w, h } = setup($('pg')), P = { l: 34, r: 12, t: 10, b: 28 };
+    const sx = x => P.l + (x + 3) / 6 * (w - P.l - P.r), sy = y => h - P.b - y / 1.1 * (h - P.t - P.b);
+    axes(c, w, h, P, [-3, -2, -1, 0, 1, 2, 3], [0, 0.5, 1], sx, sy, 'x');
+    area(c, bell, 0, Math.min(t, 3), sx, sy, 'rgba(232,183,48,0.55)');
+    curve(c, bell, -3, 3, sx, sy, v('--ink'), 1.6);
+    if (t > 0) { c.strokeStyle = v('--gold'); c.setLineDash([3, 4]); c.beginPath(); c.moveTo(sx(Math.min(t, 3)), sy(0)); c.lineTo(sx(Math.min(t, 3)), sy(1.05)); c.stroke(); c.setLineDash([]);
+      c.fillStyle = v('--gold'); c.font = `italic 13px ${v('--serif')}`; c.textAlign = 'left'; c.fillText('t', sx(Math.min(t, 3)) + 4, sy(1.0)); }
+  }
+  { // helper on [0, 1], blue area
+    const { c, w, h } = setup($('pf')), P = { l: 34, r: 12, t: 10, b: 28 };
+    const sx = x => P.l + x * (w - P.l - P.r), sy = y => h - P.b - y / 1.1 * (h - P.t - P.b), hf = helper(t);
+    axes(c, w, h, P, [0, 0.25, 0.5, 0.75, 1], [0, 0.5, 1], sx, sy, 'x');
+    area(c, hf, 0, 1, sx, sy, 'rgba(127,168,230,0.5)');
+    curve(c, hf, 0, 1, sx, sy, v('--blue'), 2);
+  }
+  $('aLab').textContent = `area = ${a.toFixed(4)}`;
+  $('fLab').textContent = `F(t) = ${f.toFixed(4)}`;
+  const fw = f / Q * 100;
+  $('fbar').style.flex = `0 0 ${fw}%`; $('gbar').style.flex = `0 0 ${100 - fw}%`;
+  $('fbar').textContent = fw > 14 ? 'F' : ''; $('gbar').textContent = fw < 86 ? 'G' : '';
+  $('bar').setAttribute('aria-label', `F is ${fw.toFixed(0)} percent of the bar, G is ${(100 - fw).toFixed(0)} percent`);
+  $('tOut').textContent = t.toFixed(2);
+  $('read').innerHTML = `<span><b class="f">F(t) = ${f.toFixed(6)}</b></span><span><b class="g">G(t) = ${g.toFixed(6)}</b></span>` +
+    `<span>F + G = <b style="color:var(--ink)">${(f + g).toFixed(9)}</b> = π/4</span>` +
+    `<span>gold area ${a.toFixed(6)} → √π/2 = 0.886227</span>`;
+}
+
+const slider = $('t');
+function set(x) { t = x; slider.value = x; draw(); }
+slider.addEventListener('input', () => { stop(); set(+slider.value); });
+let anim = null; const play = $('play');
+function stop() { if (anim) { cancelAnimationFrame(anim); anim = null; play.textContent = 'Send t to ∞'; } }
+play.addEventListener('click', () => {
+  if (anim) return stop();
+  if (reduce) return set(3);
+  const from = t >= 2.99 ? 0 : t, start = performance.now(), dur = 3500 * (3 - from) / 3;
+  play.textContent = 'Pause';
+  const tick = now => { const k = Math.min(1, (now - start) / dur); set(from + (3 - from) * k); if (k < 1) anim = requestAnimationFrame(tick); else { anim = null; play.textContent = 'Send t to ∞'; } };
+  if (from === 0) set(0);
+  anim = requestAnimationFrame(tick);
+});
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(draw, 120); });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+</script>
+</body>
+</html>
