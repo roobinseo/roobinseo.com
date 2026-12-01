@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a magnet remembers · Robin Seo</title>
+<meta name="description" content="An interactive Hopfield network: scramble a memory and watch 400 spins roll back into it, then heat it until it melts.">
+<meta property="og:title" content="How a magnet remembers">
+<meta property="og:description" content="Scramble a memory and watch 400 spins roll back into it. An interactive Hopfield network.">
+<meta property="og:url" content="https://roobinseo.com/hopfield/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://roobinseo.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E1A2C">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/base.css">
+<style>
+  .top { display:flex; justify-content:space-between; align-items:center; padding:22px 0; font-size:14.5px; }
+  .top a { color:var(--soft); text-decoration:none; } .top a:hover { color:var(--ink); }
+  article { max-width:760px; }
+  h1 { font:400 clamp(38px, 6vw, 62px)/1.05 var(--serif); margin:48px 0 18px; letter-spacing:-.01em; }
+  .dek { font:italic 400 21px/1.5 var(--serif); color:var(--soft); margin:0 0 36px; max-width:46ch; }
+  article p { font:400 18px/1.65 var(--serif); margin:0 0 18px; }
+  article h2 { font:400 28px/1.2 var(--serif); margin:56px 0 14px; }
+  .eqn { font:italic 400 20px/1.4 var(--serif); text-align:center; margin:22px 0 24px; }
+  sub, sup { font-size:.7em; }
+
+  /* the lab is wider than the text column */
+  .lab { margin:8px 0 28px; padding:22px; display:grid; grid-template-columns:minmax(0, 460px) minmax(0, 1fr); gap:28px; max-width:1000px; }
+  .board { position:relative; }
+  .board canvas { width:100%; aspect-ratio:1; display:block; touch-action:none; cursor:crosshair; border-radius:4px; }
+  .board .say { margin-top:10px; font-size:14.5px; color:var(--soft); min-height:2.6em; }
+  .board .say b { color:var(--ink); font-weight:500; }
+  .side { display:flex; flex-direction:column; gap:20px; min-width:0; }
+  .side h3 { font:500 13.5px var(--sans); color:var(--soft); margin:0 0 9px; display:flex; justify-content:space-between; gap:10px; }
+  .side h3 span + span { font-weight:400; }
+  .mems { display:flex; flex-wrap:wrap; gap:10px; }
+  .mem { background:none; border:1px solid var(--line); border-radius:6px; padding:5px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--soft); font:400 12.5px var(--sans); }
+  .mem:hover, .mem.on { border-color:var(--gold); color:var(--ink); }
+  .mem canvas { width:52px; height:52px; display:block; }
+  .more { font-size:13.5px; color:var(--soft); margin-top:8px; }
+  .row { display:flex; align-items:center; gap:12px; }
+  .row input[type=range] { flex:1; min-width:120px; accent-color:var(--gold); height:28px; }
+  .row output { font:400 22px/1 var(--serif); color:var(--gold); min-width:3.2ch; text-align:right; font-variant-numeric:tabular-nums; }
+  .scale { display:flex; justify-content:space-between; font-size:12px; color:var(--soft); margin-top:2px; }
+  .btns { display:flex; flex-wrap:wrap; gap:8px; }
+  .btns button { font:500 13.5px var(--sans); background:none; color:var(--ink); border:1px solid var(--line); border-radius:20px; padding:6px 13px; cursor:pointer; }
+  .btns button:hover { border-color:var(--soft); }
+  .btns button:disabled { opacity:.45; cursor:default; }
+  .trace canvas { width:100%; height:110px; display:block; }
+  .bars { display:grid; grid-template-columns:auto 1fr auto; gap:6px 10px; align-items:center; font-size:13.5px; }
+  .bars i { display:block; height:6px; border-radius:3px; background:var(--line); position:relative; overflow:hidden; }
+  .bars i b { position:absolute; inset:0 auto 0 0; background:var(--gold); border-radius:3px; }
+  .bars span:nth-child(3n) { color:var(--soft); font-variant-numeric:tabular-nums; text-align:right; min-width:4ch; }
+
+  .callout { border-left:3px solid var(--gold); padding:4px 0 4px 18px; margin:28px 0; }
+  .callout p { margin:0; font-style:italic; }
+  .foot { margin-top:80px; }
+  @media (max-width:900px) { .lab { grid-template-columns:1fr; } .board { max-width:460px; } }
+  @media (max-width:640px) { article p { font-size:17px; } .lab { padding:16px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="/">← roobinseo.com</a><a href="/">The one on my homepage</a></div>
+
+  <article>
+    <h1>How a magnet remembers</h1>
+    <p class="dek">The flickering spins at the top of my homepage are a Hopfield network, a model of memory built from the physics of magnets. Scramble a memory below and watch it come back.</p>
+  </article>
+
+  <div class="panel lab">
+    <div class="board">
+      <canvas id="grid" aria-label="A 20 by 20 grid of spins. Drag on it to draw."></canvas>
+      <p class="say" id="say" aria-live="polite"></p>
+    </div>
+    <div class="side">
+      <div>
+        <h3><span>Start from a scrambled memory</span></h3>
+        <div class="mems" id="mems"></div>
+        <p class="more" id="more"></p>
+      </div>
+      <div>
+        <h3><span><label for="noise">How much to scramble</label></span></h3>
+        <div class="row"><input type="range" id="noise" min="0" max="50" step="5" value="30"><output id="noiseOut" for="noise">30%</output></div>
+      </div>
+      <div>
+        <h3><span><label for="temp">Temperature T</label></span></h3>
+        <div class="row"><input type="range" id="temp" min="0" max="1.5" step="0.05" value="0"><output id="tempOut" for="temp">0</output></div>
+        <div class="scale"><span>cold: clean recall</span><span>melts near 1</span></div>
+      </div>
+      <div class="trace">
+        <h3><span>Energy</span><span id="eNow"></span></h3>
+        <canvas id="trace" aria-label="Energy of the network over the last few seconds"></canvas>
+      </div>
+      <div>
+        <h3><span>How much the grid matches each memory</span></h3>
+        <div class="bars" id="bars"></div>
+      </div>
+      <div class="btns">
+        <button type="button" id="run">Pause</button>
+        <button type="button" id="clear">Clear the grid</button>
+        <button type="button" id="keep">Store my drawing</button>
+        <button type="button" id="cram">Add 10 random memories</button>
+        <button type="button" id="forget" hidden>Forget the extras</button>
+      </div>
+    </div>
+  </div>
+
+  <article>
+    <h2>400 spins that vote</h2>
+    <p>Each square is a spin, pointing up (gold) or down. In a magnet, a spin lines up with the field made by the spins around it. Here every spin feels every other spin, through a coupling <i>W<sub>ij</sub></i>, so spin <i>i</i> feels the field</p>
+    <p class="eqn">h<sub>i</sub> = Σ<sub>j</sub> W<sub>ij</sub> s<sub>j</sub></p>
+    <p>One at a time, in random order, each spin turns to point along its field. That's the whole rule.</p>
+
+    <h2>Storing a memory is just wiring</h2>
+    <p>To store patterns <i>ξ</i><sup>1</sup>, <i>ξ</i><sup>2</sup>, …, set the couplings with Hebb's rule:</p>
+    <p class="eqn">W<sub>ij</sub> = (1/N) Σ<sub>μ</sub> ξ<sub>i</sub><sup>μ</sup> ξ<sub>j</sub><sup>μ</sup></p>
+    <p>Two squares that match in a memory get pulled toward matching; two that differ get pushed apart. Nothing else is saved anywhere. The memories live entirely in the couplings between every pair of squares.</p>
+
+    <h2>Memories are valleys</h2>
+    <p>Give the network an energy:</p>
+    <p class="eqn">E = −½ Σ<sub>ij</sub> W<sub>ij</sub> s<sub>i</sub> s<sub>j</sub></p>
+    <p>When a spin turns to face its field, <i>E</i> goes down or stays put. It never rises. So the state can only roll downhill, and it stops in a valley. Hebb's rule carves a valley at every stored memory, which is why a scrambled R slides back into R. Watch the energy trace in the lab while it happens.</p>
+    <div class="callout"><p>The network never searches through its memories. Recall is just rolling downhill.</p></div>
+    <p>Flipping every spin leaves <i>E</i> unchanged, so the negative of each memory is a valley too. Scramble hard enough and you'll sometimes land on an inverted letter.</p>
+
+    <h2>Why the letters are two-tone</h2>
+    <p>The first version of this page stored plain letters on a blank background, and recall failed every time. A plain R and S agree on 87% of their squares, mostly empty background, so to the network they're nearly the same memory and their valleys merge. Hebb's rule works best when memories are unrelated. So each letter here flips the colors of its own split: left and right for R, top and bottom for S, a disc for ψ. Now any two of them agree on about half their squares, just like random patterns.</p>
+
+    <h2>Heat melts memories</h2>
+    <p>Now turn up the temperature. A spin follows its field only with probability 1/(1 + <i>e</i><sup>−2<i>h</i>/<i>T</i></sup>), so sometimes it points the wrong way. At low <i>T</i> the memory survives with a little fizz. Near <i>T</i> = 1 it melts: the spins stop agreeing and the letter dissolves into noise. It's the same transition a magnet goes through when it's heated past its Curie point.</p>
+    <div class="callout"><p>Steam is just spins with a high temperature.</p></div>
+
+    <h2>How much can it hold?</h2>
+    <p>Each memory carves its own valley but also roughens every other one. For random patterns, recall holds up to about 0.14 <i>N</i> memories, a result of Amit, Gutfreund and Sompolinsky (1985). With <i>N</i> = 400 that's about 55. Press <b>Add 10 random memories</b> a few times and try to recall R. Somewhere past 50 the valleys blur together and the network lands in spurious states: mixtures that aren't any memory at all.</p>
+
+    <h2>The one on my homepage</h2>
+    <p>The header on my homepage runs a lighter version of this, sized to fill the screen. It holds one memory at a time, my name or whichever site you pick, and adds a pull between neighboring spins, as in the Ising model, so the letters clump like magnetic domains. Moving your cursor heats the spins under it. And its temperature follows my live status: calm when I'm reading, jittery when I'm doom scrolling.</p>
+
+    <h2>Why a physicist cares</h2>
+    <p>In 1982, John Hopfield showed that memory could be described with the physics of disordered magnets, and in 2024 he shared the Nobel Prize in Physics with Geoffrey Hinton. The idea keeps coming back: in 2020, Ramsauer and colleagues showed that the attention step inside transformers is the update rule of a modern Hopfield network. This is the corner of physics I want to work in: neural networks, read as physical systems.</p>
+    <p>Everything on this page runs live in your browser.</p>
+  </article>
+
+  <footer class="foot"><span>Robin Seo, Berkeley, California</span><a href="/">roobinseo.com</a></footer>
+</div>
+
+<script type="module">
+import { SIDE, N, LETTERS, memoryOf, randomPattern, createNet, corrupt } from './model.js';
+const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+const net = createNet();
+const named = [];                                 // memories that get a tile: { name, p }
+for (const l of LETTERS) { const p = memoryOf(l); net.store(p); named.push({ name: l.name, p }); }
+let drawings = 0; const randomPats = [];
+let T = 0, noise = 0.3, running = !reduce, painting = false, quietUntil = 0, target = 0;
+const d = new Float32Array(N);                    // drawn angle, eased toward the spin
+
+/* ---------- memory tiles ---------- */
+function thumb(p) {
+  const c = document.createElement('canvas'), k = 2; c.width = c.height = SIDE * k;
+  const x = c.getContext('2d'); x.fillStyle = v('--bg'); x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = v('--gold');
+  for (let i = 0; i < N; i++) if (p[i] > 0) x.fillRect((i % SIDE) * k, ((i / SIDE) | 0) * k, k, k);
+  return c;
+}
+function tiles() {
+  const box = $('mems'); box.textContent = '';
+  named.forEach((m, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mem' + (i === target ? ' on' : '');
+    b.setAttribute('aria-label', `Start from a scrambled ${m.name}`);
+    b.append(thumb(m.p), Object.assign(document.createElement('span'), { textContent: m.name }));
+    b.addEventListener('click', () => cue(i));
+    box.append(b);
+  });
+  const total = net.pats.length;
+  $('more').textContent = `${total} ${total === 1 ? 'memory' : 'memories'} stored` +
+    (randomPats.length ? `, including ${randomPats.length} random ones` : '') + '. This grid holds about 55 before recall breaks down.';
+  $('forget').hidden = net.pats.length <= LETTERS.length;
+  $('cram').disabled = randomPats.length >= 80;
+}
+function cue(i) {
+  target = i;
+  net.set(corrupt(named[i].p, noise));
+  trace.length = 0; tiles(); settleIfStill(); paint();
+}
+
+/* ---------- the grid ---------- */
+const cv = $('grid'), ctx = cv.getContext('2d');
+let W = 0, S = 0;
+function size() {
+  const r = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; S = W / SIDE;
+  cv.width = W * r; cv.height = W * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+function paint() {
+  if (!W) return;
+  ctx.fillStyle = v('--bg'); ctx.fillRect(0, 0, W, W);
+  const L = S * 0.36;
+  for (let i = 0; i < N; i++) {
+    d[i] += (net.s[i] - d[i]) * (reduce ? 1 : 0.28);
+    const cx = (i % SIDE + 0.5) * S, cy = (((i / SIDE) | 0) + 0.5) * S, up = (d[i] + 1) / 2;
+    if (up > 0.02) { ctx.fillStyle = `rgba(232,183,48,${(0.16 * up).toFixed(3)})`; ctx.fillRect(cx - S / 2 + 0.5, cy - S / 2 + 0.5, S - 1, S - 1); }
+    const th = (1 - d[i]) * Math.PI / 2, dx = Math.sin(th) * L, dy = -Math.cos(th) * L;
+    ctx.strokeStyle = up > 0.5 ? `rgba(244,206,96,${(0.35 + 0.65 * up).toFixed(3)})` : `rgba(127,168,230,${(0.22 + 0.25 * (1 - up)).toFixed(3)})`;
+    ctx.lineWidth = up > 0.5 ? 2.4 : 1.4;
+    ctx.beginPath(); ctx.moveTo(cx - dx, cy - dy); ctx.lineTo(cx + dx, cy + dy); ctx.stroke();
+    if (up > 0.5) { ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 1.8, 0, 7); ctx.fill(); }  // arrow tip: which way is up
+  }
+}
+
+/* drawing: drag paints the opposite of the first square you touch */
+let ink = 1;
+function cellAt(e) {
+  const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * SIDE), y = Math.floor((e.clientY - r.top) / r.height * SIDE);
+  return x >= 0 && y >= 0 && x < SIDE && y < SIDE ? y * SIDE + x : -1;
+}
+function dab(e) {
+  const i = cellAt(e); if (i < 0) return;
+  if (net.s[i] !== ink) net.flip(i);
+  quietUntil = performance.now() + 900; trace.length = 0;
+}
+cv.addEventListener('pointerdown', e => {
+  const i = cellAt(e); if (i < 0) return;
+  painting = true; cv.setPointerCapture(e.pointerId); ink = -net.s[i]; dab(e); paint();
+});
+cv.addEventListener('pointermove', e => { if (painting) { dab(e); if (reduce) paint(); } });
+const lift = () => { if (!painting) return; painting = false; quietUntil = performance.now() + 700; if (reduce) setTimeout(() => { settleIfStill(); paint(); }, 700); };
+cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+
+/* ---------- energy trace ---------- */
+const tv = $('trace'), tc = tv.getContext('2d'), trace = [], TMAX = 240;
+function drawTrace() {
+  const r = Math.min(devicePixelRatio || 1, 2), w = tv.clientWidth, h = tv.clientHeight;
+  if (tv.width !== Math.round(w * r)) { tv.width = w * r; tv.height = h * r; }
+  tc.setTransform(r, 0, 0, r, 0, 0); tc.clearRect(0, 0, w, h);
+  const lo = -0.75, hi = 0.05, y = e => 6 + (hi - Math.max(lo, Math.min(hi, e))) / (hi - lo) * (h - 12);
+  tc.strokeStyle = v('--line'); tc.lineWidth = 1; tc.beginPath(); tc.moveTo(0, y(0)); tc.lineTo(w, y(0)); tc.stroke();
+  tc.fillStyle = v('--soft'); tc.font = `11.5px ${v('--sans')}`; tc.fillText('0', 2, y(0) - 4);
+  tc.fillText('lower is deeper in a valley', 2, h - 4);
+  if (trace.length > 1) {
+    tc.strokeStyle = v('--green'); tc.lineWidth = 2; tc.beginPath();
+    trace.forEach((e, k) => { const x = w - (trace.length - 1 - k) * (w / TMAX); k ? tc.lineTo(x, y(e)) : tc.moveTo(x, y(e)); });
+    tc.stroke();
+  }
+}
+
+/* ---------- readout ---------- */
+function readout() {
+  const E = net.energy() / N;
+  $('eNow').textContent = `E/N = ${E.toFixed(3)}`;
+  const bars = $('bars'); let html = '';
+  let best = -1, bm = 0;
+  named.forEach((m, i) => {
+    const o = net.overlap(m.p), match = (1 + o) / 2;
+    if (Math.abs(o) > Math.abs(bm)) { bm = o; best = i; }
+    html += `<span>${m.name}</span><i><b style="width:${(match * 100).toFixed(1)}%"></b></i><span>${Math.round(match * 100)}%</span>`;
+  });
+  bars.innerHTML = html;
+  let rmax = 0; for (const p of randomPats) rmax = Math.max(rmax, Math.abs(net.overlap(p)));
+  const say = $('say'), still = T === 0 && net.stable();
+  const name = best >= 0 ? `<b>${named[best].name}${bm < 0 ? ', inverted' : ''}</b>` : '', off = Math.round(N * (1 - Math.abs(bm)) / 2);
+  if (painting || performance.now() < quietUntil) say.innerHTML = 'Drawing. Let go and the network takes over.';
+  else if (T >= 0.95 && Math.abs(bm) < 0.5) say.innerHTML = 'Too hot to hold any memory. The spins are just noise.';
+  else if (Math.abs(bm) > 0.99) say.innerHTML = `${still ? 'Settled on' : 'Holding'} ${name}${bm < 0 ? ': the negative of a memory is a valley too.' : '.'}`;
+  else if (rmax > 0.99) say.innerHTML = 'Settled on <b>one of the random memories</b>.';
+  else if (still && Math.abs(bm) > 0.85) say.innerHTML = `Settled near ${name}, but ${off} ${off === 1 ? 'square is' : 'squares are'} wrong. The valleys are getting crowded.`;
+  else if (still) say.innerHTML = `Stuck in a <b>spurious valley</b>: a mix that isn't any stored memory.`;
+  else if (T > 0 && Math.abs(bm) > 0.6) say.innerHTML = `Holding ${name} through the heat, with a little fizz.`;
+  else say.innerHTML = `Rolling downhill… closest to <b>${named[best].name}</b>.`;
+}
+
+/* ---------- dynamics ---------- */
+function settleIfStill() { if (reduce) for (let k = 0; k < 20 * N; k++) net.step(T); }
+function frame() {
+  const quiet = painting || performance.now() < quietUntil;
+  if (running && !quiet && !(T === 0 && net.stable())) for (let k = 0; k < N / 20; k++) net.step(T);
+  if (!quiet) { trace.push(net.energy() / N); if (trace.length > TMAX) trace.shift(); }
+  paint(); drawTrace(); readout();
+  if (!reduce) requestAnimationFrame(frame);
+}
+
+/* ---------- controls ---------- */
+$('noise').addEventListener('input', e => { noise = +e.target.value / 100; $('noiseOut').textContent = e.target.value + '%'; });
+$('temp').addEventListener('input', e => { T = +e.target.value; $('tempOut').textContent = T ? T.toFixed(2) : '0'; if (reduce) { settleIfStill(); frame(); } });
+$('run').addEventListener('click', () => { running = !running; $('run').textContent = running ? 'Pause' : 'Run'; });
+if (reduce) $('run').hidden = true;
+$('clear').addEventListener('click', () => { net.set(new Int8Array(N).fill(-1)); quietUntil = performance.now() + 1500; trace.length = 0; if (reduce) frame(); });
+$('keep').addEventListener('click', () => {
+  const p = Int8Array.from(net.s); net.store(p); drawings++;
+  named.splice(LETTERS.length + drawings - 1, 0, { name: `Drawing ${drawings}`, p });
+  tiles(); if (reduce) frame();
+});
+$('cram').addEventListener('click', () => {
+  for (let k = 0; k < 10; k++) { const p = randomPattern(); randomPats.push(p); net.store(p); } tiles(); if (reduce) frame();
+});
+$('forget').addEventListener('click', () => {
+  net.forget(LETTERS.length); named.length = LETTERS.length; randomPats.length = 0; drawings = 0;
+  if (target >= named.length) target = 0;
+  tiles(); if (reduce) frame();
+});
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); paint(); drawTrace(); }, 120); });
+
+size(); tiles();
+net.set(corrupt(named[0].p, noise));
+for (let i = 0; i < N; i++) d[i] = net.s[i];
+settleIfStill();
+frame();
+</script>
+</body>
+</html>
