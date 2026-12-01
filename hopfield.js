@@ -49,7 +49,7 @@ export function createHopfield(canvas, { memories, home = memories[0].id, reduce
   }
   const UP = ['rgba(232,183,48,0.4)', 'rgba(232,183,48,0.7)', 'rgba(244,206,96,0.92)', '#FBE7A6'];
   function draw() {
-    ctx.fillStyle = '#0E1A2C'; ctx.fillRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H);                       // transparent: the real sky (skyview.js) shows through
     const L = S * 0.36, buckets = [[], [], [], [], []];
     for (let i = 0; i < N; i++) {
       d[i] += (s[i] - d[i]) * 0.22;
