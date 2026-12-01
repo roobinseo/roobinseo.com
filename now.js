@@ -78,6 +78,45 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   /* ---------- render ---------- */
+  /* ---------- today's playlist: one spin per few minutes, tilted by the activity's temperature ---------- */
+  let lastStrip = null;
+  const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
+  function drawStrip() {
+    if (!lastStrip) return;
+    const { segs, d0, now, stops } = lastStrip, strip = $('np-strip'), D = 86400e3;
+    let cv = strip.querySelector('canvas');
+    if (!cv) { cv = document.createElement('canvas'); strip.replaceChildren(cv); cv.addEventListener('pointermove', hover); cv.addEventListener('pointerleave', () => cv.title = ''); }
+    const r = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = w * r; cv.height = h * r;
+    const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0);
+    const g = c.createLinearGradient(0, 0, w, 0);
+    stops.forEach(([col, f]) => g.addColorStop(f, col));
+    c.fillStyle = g; c.globalAlpha = 0.85; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
+    const n = Math.max(48, Math.min(144, Math.floor(w / 5))), step = w / n, L = h * 0.32;
+    lastStrip.bins = [];
+    for (let i = 0; i < n; i++) {
+      const t0 = d0 + D * i / n, t1 = d0 + D * (i + 1) / n, x = (i + 0.5) * step, y = h / 2;
+      let best = null, ov = 0;
+      for (const s of segs) { const o = Math.min(s.to, t1) - Math.max(s.from, t0); if (o > ov) { ov = o; best = s; } }
+      lastStrip.bins.push({ t0, s: best });
+      let col, len, ang, lw = 1.6;
+      if (t0 > now) { col = 'rgba(220,228,238,.13)'; len = L * 0.35; ang = 0; lw = 1.2; }
+      else if (!best) { col = 'rgba(127,168,230,.28)'; len = L * 0.55; ang = hash(i) * 0.25; lw = 1.2; }
+      else { const a = ACTS[best.k]; col = v(a.col); len = L; ang = hash(i) * Math.min(1.45, a.T * 0.9); lw = a.chaos ? 2 : 1.8; }
+      const dx = Math.sin(ang) * len, dy = Math.cos(ang) * len;
+      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x - dx, y + dy); c.lineTo(x + dx, y - dy); c.stroke();
+    }
+    const nx = (now - d0) / D * w;
+    c.strokeStyle = v('--ink'); c.globalAlpha = 0.7; c.lineWidth = 1; c.beginPath(); c.moveTo(nx, 2); c.lineTo(nx, h - 2); c.stroke(); c.globalAlpha = 1;
+  }
+  function hover(e) {
+    const cv = e.currentTarget, b = lastStrip?.bins; if (!b) return;
+    const i = Math.min(b.length - 1, Math.max(0, Math.floor(e.offsetX / cv.clientWidth * b.length))), bin = b[i];
+    cv.title = bin.t0 > lastStrip.now ? `${clock(bin.t0)}, later today` : bin.s ? `${ACTS[bin.s.k].name}, ${clock(bin.t0)}` : `${clock(bin.t0)}, no update`;
+  }
+  { let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawStrip, 150); }); }
+
   function render(d) {
     tz = d.tz || tz;
     const k = d.status === 'offline' ? 'offline' : d.status === 'away' || !d.activity ? 'away' : d.activity.k;
@@ -118,23 +157,15 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
         const t = d0 + D * i / 72, a = sky.sun(new Date(t)).alt;
         const f = Math.max(0, Math.min(1, (a + 10) / 20)), dusk = Math.max(0, 1 - Math.abs(a + 2) / 9);
         const c = [11 + 30 * f + 70 * dusk, 22 + 50 * f + 25 * dusk, 38 + 82 * f + 10 * dusk].map(Math.round);
-        stops.push(`rgb(${c}) ${(i / 72 * 100).toFixed(2)}%`);
+        stops.push([`rgb(${c})`, i / 72]);
       }
-      strip.style.background = `linear-gradient(90deg, ${stops.join(',')})`;
-      strip.replaceChildren(); totals.replaceChildren();
-      segs.forEach((s, i) => {
-        const mins = Math.round((s.to - s.from) / 60e3), a = ACTS[s.k], sp = el('span');
-        sp.style.left = pct(s.from); sp.style.width = `max(2px, ${((s.to - s.from) / D * 100).toFixed(3)}%)`;
-        sp.style.setProperty('--c', v(a.col));
-        sp.title = `${a.name}, ${clock(s.from)}, ${dur(mins)}`;
-        if (i === segs.length - 1 && d.status === 'live' && d.activity && s.k === d.activity.k) sp.className = 'cur';
-        strip.appendChild(sp); sum[s.k] = (sum[s.k] || 0) + mins;
-      });
-      const later = el('i', 'later'); later.style.left = pct(d.now); strip.appendChild(later);
-      const nowl = el('i', 'nowl'); nowl.style.left = pct(d.now); strip.appendChild(nowl);
+      lastStrip = { segs, d0, now: d.now, stops };
+      drawStrip();
+      strip.title = '';
+      segs.forEach(s => { sum[s.k] = (sum[s.k] || 0) + Math.round((s.to - s.from) / 60e3); });
       Object.entries(sum).sort((a, b) => b[1] - a[1]).forEach(([k2, mins]) => {
         const a = ACTS[k2], li = el('li', a.chaos ? 'chaos' : '');
-        li.style.setProperty('--c', v(a.col)); li.append(a.name + ' ', el('b', '', dur(mins))); totals.appendChild(li);
+        li.style.setProperty('--c', v(a.col)); li.style.setProperty('--tilt', `${Math.min(55, a.T * 34).toFixed(0)}deg`); li.append(a.name + ' ', el('b', '', dur(mins))); totals.appendChild(li);
       });
       const ticks = $('np-hours'), suns = $('np-suns'), st = sky.sunTimes(new Date(d.now));
       ticks.replaceChildren(...[0, 6, 12, 18, 24].map(h => { const e = el('span', '', h % 24 === 0 ? '12 am' : h === 12 ? 'noon' : hour(d0 + h * 3600e3)); e.style.left = (h / 24 * 100) + '%'; return e; }));
@@ -147,6 +178,7 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
     else w.hidden = true;
 
     section.hidden = false;
+    drawStrip();                                   // needs the section visible to know its width
     onChange({ key: k, act, status: d.status, color: v(act.col) });
     wake(); if (reduce) frame();
   }
