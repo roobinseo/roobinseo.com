@@ -78,44 +78,46 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   /* ---------- render ---------- */
-  /* ---------- today's playlist: one spin per few minutes, tilted by the activity's temperature ---------- */
-  let lastStrip = null;
-  const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
-  function drawStrip() {
-    if (!lastStrip) return;
-    const { segs, d0, now, stops } = lastStrip, strip = $('np-strip'), D = 86400e3;
-    let cv = strip.querySelector('canvas');
-    if (!cv) { cv = document.createElement('canvas'); strip.replaceChildren(cv); cv.addEventListener('pointermove', hover); cv.addEventListener('pointerleave', () => cv.title = ''); }
-    const r = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
-    cv.width = w * r; cv.height = h * r;
-    const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0);
-    const g = c.createLinearGradient(0, 0, w, 0);
-    stops.forEach(([col, f]) => g.addColorStop(f, col));
-    c.fillStyle = g; c.globalAlpha = 0.85; c.fillRect(0, 0, w, h); c.globalAlpha = 1;
-    const n = Math.max(48, Math.min(144, Math.floor(w / 5))), step = w / n, L = h * 0.32;
-    lastStrip.bins = [];
-    for (let i = 0; i < n; i++) {
-      const t0 = d0 + D * i / n, t1 = d0 + D * (i + 1) / n, x = (i + 0.5) * step, y = h / 2;
-      let best = null, ov = 0;
-      for (const s of segs) { const o = Math.min(s.to, t1) - Math.max(s.from, t0); if (o > ov) { ov = o; best = s; } }
-      lastStrip.bins.push({ t0, s: best });
-      let col, len, ang, lw = 1.6;
-      if (t0 > now) { col = 'rgba(220,228,238,.13)'; len = L * 0.35; ang = 0; lw = 1.2; }
-      else if (!best) { col = 'rgba(127,168,230,.28)'; len = L * 0.55; ang = hash(i) * 0.25; lw = 1.2; }
-      else { const a = ACTS[best.k]; col = v(a.col); len = L; ang = hash(i) * Math.min(1.45, a.T * 0.9); lw = a.chaos ? 2 : 1.8; }
-      const dx = Math.sin(ang) * len, dy = Math.cos(ang) * len;
-      c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(x - dx, y + dy); c.lineTo(x + dx, y - dy); c.stroke();
+  /* ---------- today's playlist: a planner-style schedule of the day ---------- */
+  let showAll = false, lastDay = null;
+  function drawDay() {
+    if (!lastDay) return;
+    const { segs, now, live } = lastDay, list = $('np-sched'), more = $('np-more');
+    // Merge back-to-back stretches of the same activity (gaps under 5 minutes).
+    const rows = [];
+    for (const sg of segs) {
+      const last = rows[rows.length - 1];
+      if (last && last.k === sg.k && sg.from - last.to < 5 * 60e3) last.to = sg.to;
+      else rows.push({ k: sg.k, from: sg.from, to: sg.to });
     }
-    const nx = (now - d0) / D * w;
-    c.strokeStyle = v('--ink'); c.globalAlpha = 0.7; c.lineWidth = 1; c.beginPath(); c.moveTo(nx, 2); c.lineTo(nx, h - 2); c.stroke(); c.globalAlpha = 1;
+    // Quiet rows for long silences, and the Sun's two moments, all in time order.
+    const items = [];
+    rows.forEach((r, i) => {
+      const prev = rows[i - 1];
+      if (prev && r.from - prev.to >= 30 * 60e3) items.push({ gap: true, from: prev.to, to: r.from });
+      items.push(r);
+    });
+    const st = sky.sunTimes(new Date(now));
+    [['Sunrise', st.rise], ['Sunset', st.set]].forEach(([n, t]) => { if (t && +t <= now) items.push({ sun: n, from: +t }); });
+    items.sort((a, b) => a.from - b.from || (a.sun ? 1 : -1));
+    const LIMIT = 7, hiddenN = Math.max(0, items.length - LIMIT), shown = showAll ? items : items.slice(hiddenN);
+    list.replaceChildren(...shown.map((it, i) => {
+      const li = el('li', it.gap ? 'gap' : it.sun ? 'sun' : '');
+      li.append(el('time', '', clock(it.from)));
+      if (it.sun) { li.append(el('span', 'what', it.sun)); return li; }
+      if (it.gap) { li.append(el('span', 'what', 'No updates'), el('span', 'len', dur(Math.round((it.to - it.from) / 60e3)))); return li; }
+      const a = ACTS[it.k], isNow = live && i === shown.length - 1 && it === items[items.length - 1];
+      li.style.setProperty('--c', v(a.col));
+      if (isNow) li.classList.add('cur');
+      const what = el('span', 'what', a.name); if (isNow) what.append(el('em', '', 'now'));
+      li.append(what, el('span', 'len', dur(Math.round((it.to - it.from) / 60e3))));
+      return li;
+    }));
+    more.hidden = hiddenN === 0;
+    more.textContent = showAll ? 'Show less' : `Show earlier today (${hiddenN})`;
   }
-  function hover(e) {
-    const cv = e.currentTarget, b = lastStrip?.bins; if (!b) return;
-    const i = Math.min(b.length - 1, Math.max(0, Math.floor(e.offsetX / cv.clientWidth * b.length))), bin = b[i];
-    cv.title = bin.t0 > lastStrip.now ? `${clock(bin.t0)}, later today` : bin.s ? `${ACTS[bin.s.k].name}, ${clock(bin.t0)}` : `${clock(bin.t0)}, no update`;
-  }
-  { let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawStrip, 150); }); }
+
+  $('np-more').addEventListener('click', () => { showAll = !showAll; drawDay(); });
 
   function render(d) {
     tz = d.tz || tz;
@@ -149,28 +151,13 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
     if (segs.length && d.status !== 'offline') {
       day.hidden = false;
       $('np-date').textContent = new Date(d.now).toLocaleDateString('en-US', { timeZone: tz, weekday: 'long', month: 'short', day: 'numeric' });
-      // A real clock of the day, midnight to midnight, drawn over Berkeley's sky for each hour.
-      const strip = $('np-strip'), totals = $('np-totals'), sum = {};
-      const { start: d0 } = sky.localDay(new Date(d.now)), D = 86400e3, pct = t => ((t - d0) / D * 100).toFixed(3) + '%';
-      const stops = [];
-      for (let i = 0; i <= 72; i++) {
-        const t = d0 + D * i / 72, a = sky.sun(new Date(t)).alt;
-        const f = Math.max(0, Math.min(1, (a + 10) / 20)), dusk = Math.max(0, 1 - Math.abs(a + 2) / 9);
-        const c = [11 + 30 * f + 70 * dusk, 22 + 50 * f + 25 * dusk, 38 + 82 * f + 10 * dusk].map(Math.round);
-        stops.push([`rgb(${c})`, i / 72]);
-      }
-      lastStrip = { segs, d0, now: d.now, stops };
-      drawStrip();
-      strip.title = '';
-      segs.forEach(s => { sum[s.k] = (sum[s.k] || 0) + Math.round((s.to - s.from) / 60e3); });
-      Object.entries(sum).sort((a, b) => b[1] - a[1]).forEach(([k2, mins]) => {
-        const a = ACTS[k2], li = el('li', a.chaos ? 'chaos' : '');
-        li.style.setProperty('--c', v(a.col)); li.style.setProperty('--tilt', `${Math.min(55, a.T * 34).toFixed(0)}deg`); li.append(a.name + ' ', el('b', '', dur(mins))); totals.appendChild(li);
-      });
-      const ticks = $('np-hours'), suns = $('np-suns'), st = sky.sunTimes(new Date(d.now));
-      ticks.replaceChildren(...[0, 6, 12, 18, 24].map(h => { const e = el('span', '', h % 24 === 0 ? '12 am' : h === 12 ? 'noon' : hour(d0 + h * 3600e3)); e.style.left = (h / 24 * 100) + '%'; return e; }));
-      suns.replaceChildren(...[['sunrise', st.rise], ['sunset', st.set]].filter(x => x[1]).map(([n, t]) => {
-        const e = el('span', '', `${n} ${clock(+t)}`); e.style.left = pct(+t); return e; }));
+      lastDay = { segs, now: d.now, live: d.status === 'live' && !!d.activity };
+      drawDay();
+      const totals = $('np-totals'), sum = {};
+      segs.forEach(sg => { sum[sg.k] = (sum[sg.k] || 0) + Math.round((sg.to - sg.from) / 60e3); });
+      totals.replaceChildren(...Object.entries(sum).sort((a, b) => b[1] - a[1]).map(([k2, mins]) => {
+        const a = ACTS[k2], li = el('li', a.chaos ? 'chaos' : ''); li.style.setProperty('--c', v(a.col));
+        li.append(a.name + ' ', el('b', '', dur(mins))); return li; }));
     } else day.hidden = true;
 
     const w = $('np-work');
@@ -178,7 +165,6 @@ export function createNow({ section, api, reduce = false, onChange = () => {} })
     else w.hidden = true;
 
     section.hidden = false;
-    drawStrip();                                   // needs the section visible to know its width
     onChange({ key: k, act, status: d.status, color: v(act.col) });
     wake(); if (reduce) frame();
   }

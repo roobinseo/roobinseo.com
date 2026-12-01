@@ -32,16 +32,32 @@
 
 .day { padding:20px 22px; }
 .day[hidden] { display:none; }
-.strip { position:relative; height:52px; border-radius:6px; overflow:hidden; background:var(--bg); }
-.strip canvas { display:block; width:100%; height:100%; cursor:crosshair; }
-.hours, .suns { position:relative; height:18px; font-size:12px; color:var(--soft); font-variant-numeric:tabular-nums; }
-.hours { margin-top:6px; } .suns { margin-bottom:4px; }
-.hours span, .suns span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
-.hours span:first-child { transform:none; } .hours span:last-child { transform:translateX(-100%); }
-.suns span { font:italic 400 13px var(--serif); color:var(--gold); }
-.totals { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:16px !important; font-size:14px; }
+/* today's playlist: a planner-style schedule on a thin rail */
+.sched { list-style:none; margin:0; padding:0; }
+.sched li { display:grid; grid-template-columns:76px 22px minmax(0,1fr) auto; align-items:center; min-height:38px; position:relative; }
+.sched li::before { content:""; grid-column:2; grid-row:1; justify-self:center; width:10px; height:10px; border-radius:50%; background:var(--c, var(--soft)); z-index:1; }
+.sched li::after { content:""; position:absolute; left:calc(76px + 10px); top:0; bottom:0; width:1.5px; background:var(--line); }
+.sched li:first-child::after { top:50%; } .sched li:last-child::after { bottom:50%; }
+.sched li:only-child::after { display:none; }
+.sched time { grid-column:1; font-size:13px; color:var(--soft); font-variant-numeric:tabular-nums; text-align:right; padding-right:12px; }
+.sched .what { grid-column:3; padding-left:10px; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sched .what em { font-style:normal; font-size:12px; color:var(--acc, var(--c)); border:1px solid currentColor; border-radius:20px; padding:0 7px; margin-left:8px; vertical-align:1px; }
+.sched .len { grid-column:4; font-size:13.5px; color:var(--soft); font-variant-numeric:tabular-nums; padding-left:12px; }
+.sched li.cur::before { box-shadow:0 0 0 4px color-mix(in srgb, var(--c) 25%, transparent); }
+.sched li.cur .what em { color:var(--c); }
+.sched li.gap { min-height:30px; }
+.sched li.gap::before { background:var(--panel); border:1.5px dashed var(--dim); width:8px; height:8px; }
+.sched li.gap .what, .sched li.gap .len { color:var(--soft); font-style:italic; font-family:var(--serif); font-size:14.5px; }
+.sched li.sun { min-height:28px; }
+.sched li.sun::before { background:var(--gold); width:6px; height:6px; }
+.sched li.sun time, .sched li.sun .what { color:var(--gold); font:italic 400 14px var(--serif); }
+.sched li.sun time { font-size:13px; font-family:var(--sans); font-style:normal; }
+.day .more { background:none; border:0; padding:0 0 8px 98px; color:var(--soft); font:inherit; font-size:13px; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.day .more:hover { color:var(--ink); }
+.day .more[hidden] { display:none; }
+.totals { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:14px !important; padding-top:14px !important; border-top:1px solid var(--line); font-size:13.5px; color:var(--soft); }
 .totals li { display:flex; align-items:center; gap:8px; }
-.totals li::before { content:""; width:2px; height:14px; border-radius:1px; background:var(--c); transform:rotate(var(--tilt, 0deg)); margin:0 3px; }
+.totals li::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--c); }
 .totals b { font-weight:500; font-variant-numeric:tabular-nums; }
 .totals .chaos b { color:var(--coral); }
 
